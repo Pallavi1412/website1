@@ -1,1 +1,63 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | Green Campus</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body onload="loadStudentDashboard()">
+
+<header>
+    <h1>🌿 Green Campus</h1>
+    <p>Student Dashboard</p>
+</header>
+
+<nav>
+    <a href="student-dashboard.html">Dashboard</a>
+    <a href="complaint.html">Submit Complaint</a>
+    <a href="#" onclick="logout()">Logout</a>
+</nav>
+
+<main class="container">
+    <section class="card">
+        <h2 id="studentWelcome">Welcome Student!</h2>
+        <p id="studentDetails"></p>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card">
+            <h3>Total Complaints</h3>
+            <p id="studentTotal">0</p>
+        </div>
+        <div class="stat-card">
+            <h3>Pending</h3>
+            <p id="studentPending">0</p>
+        </div>
+        <div class="stat-card">
+            <h3>In Progress</h3>
+            <p id="studentProgress">0</p>
+        </div>
+        <div class="stat-card">
+            <h3>Resolved</h3>
+            <p id="studentResolved">0</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>My Complaints</h2>
+        <div id="studentComplaintList"></div>
+    </section>
+
+    <a href="complaint.html" class="btn">
+        + Submit New Complaint
+    </a>
+</main>
+
+<footer>Green Campus | Save Nature, Save Future 🌍</footer>
+
+</body>
+</html>
