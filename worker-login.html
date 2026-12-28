@@ -1,1 +1,91 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Worker Login | Green Campus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<h1>🌿 Green Campus</h1>
+<p>Maintenance Worker Login</p>
+</header>
+
+<nav>
+<a href="home.html">Home</a>
+<a href="worker-register.html">Worker Register</a>
+</nav>
+
+<main class="container">
+<section class="card auth-card">
+
+<h2>👷 Worker Login</h2>
+
+<form id="workerLoginForm">
+
+<label for="workerLoginEmail">Email</label>
+<input type="email" id="workerLoginEmail" required>
+
+<label for="workerLoginPassword">Password</label>
+<input type="password" id="workerLoginPassword" required>
+
+<button type="submit">Login</button>
+</form>
+
+<p id="workerLoginMessage" aria-live="polite"></p>
+
+<p>New Worker?
+<a href="worker-register.html">Register Here</a></p>
+
+</section>
+</main>
+
+<footer>Green Campus | Worker Portal 🌍</footer>
+
+<script>
+document.getElementById("workerLoginForm")
+.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("workerLoginEmail").value.trim().toLowerCase();
+    const password = document.getElementById("workerLoginPassword").value;
+    const message = document.getElementById("workerLoginMessage");
+
+    let workers = [];
+
+    try {
+        workers = JSON.parse(
+            localStorage.getItem("greenCampusWorkers") || "[]"
+        );
+        if (!Array.isArray(workers)) workers = [];
+    } catch {
+        workers = [];
+    }
+
+    const worker = workers.find(w =>
+        w.email === email && w.password === password
+    );
+
+    if (!worker) {
+        message.textContent = "Invalid email or password.";
+        message.style.color = "red";
+        return;
+    }
+
+    localStorage.setItem("loggedInUser", JSON.stringify({
+        id: worker.id,
+        name: worker.name,
+        email: worker.email,
+        team: worker.team,
+        role: "Worker"
+    }));
+
+    window.location.href = "worker-dashboard.html";
+});
+</script>
+
+</body>
+</html>
