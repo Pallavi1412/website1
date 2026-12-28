@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Green Campus</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body onload="loadAdminDashboard()">
+
+<header>
+    <h1>🌿 Green Campus</h1>
+    <p>Administrator Dashboard</p>
+</header>
+
+<nav>
+    <a href="admin-dashboard.html">Dashboard</a>
+    <a href="#" onclick="logout()">Logout</a>
+</nav>
+
+<main class="container">
+
+    <section class="card">
+        <h2>🛡️ Welcome Administrator</h2>
+        <p>Manage all environmental complaints submitted by users.</p>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card">
+            <h3>Total Complaints</h3>
+            <p id="adminTotal">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending</h3>
+            <p id="adminPending">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>In Progress</h3>
+            <p id="adminProgress">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Resolved</h3>
+            <p id="adminResolved">0</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>📋 All Environmental Complaints</h2>
+
+        <input type="text" id="searchComplaint"
+               placeholder="Search by student name, email or location..."
+               oninput="loadAdminDashboard()">
+
+        <select id="filterStatus" onchange="loadAdminDashboard()">
+            <option value="All">All Status</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+        </select>
+
+        <div id="adminComplaintList"></div>
+    </section>
+
+    <section class="card">
+        <h2>👥 Registered Users</h2>
+        <p id="userCount">Total Registered Users: 0</p>
+        <div id="registeredUserList"></div>
+    </section>
+
+</main>
+
+<footer>
+    Green Campus | Administrator Management Panel 🌍
+</footer>
+
+</body>
+</html>
