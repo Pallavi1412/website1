@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Green Campus</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+<header>
+    <h1>🌿 Green Campus</h1>
+    <p>Welcome Back!</p>
+</header>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="login.html">Login</a>
+    <a href="register.html">Register</a>
+</nav>
+
+<div class="container">
+    <div class="card auth-card">
+        <h2>🔐 Student Login</h2>
+
+        <form onsubmit="loginUser(event)">
+            <label for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" required
+                   placeholder="Enter your email">
+
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" required
+                   placeholder="Enter your password">
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p id="loginMessage" aria-live="polite"></p>
+
+        <p>Don't have an account?
+            <a href="register.html">Register here</a>
+        </p>
+    </div>
+</div>
+
+<footer>Green Campus | Save Nature, Save Future 🌍</footer>
+
+</body>
+</html>
