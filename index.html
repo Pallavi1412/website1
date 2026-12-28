@@ -1,109 +1,72 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Green Campus - Home</title>
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f1f8e9;
-            text-align: center;
-        }
-        header {
-            background: #1b5e20;
-            color: white;
-            padding: 40px;
-        }
-        nav {
-            background: #2e7d32;
-            padding: 18px;
-        }
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin: 12px;
-            font-weight: bold;
-        }
-        nav a:hover {
-            color: yellow;
-        }
-        .welcome {
-            padding: 70px 20px;
-        }
-        .welcome h2 {
-            color: #1b5e20;
-            font-size: 32px;
-        }
-        .welcome p {
-            line-height: 1.8;
-            max-width: 750px;
-            margin: auto;
-        }
-        .card {
-            background: white;
-            margin: 25px auto;
-            padding: 25px;
-            max-width: 650px;
-            border-radius: 12px;
-        }
-        .card a {
-            display: inline-block;
-            background: #2e7d32;
-            color: white;
-            padding: 12px 20px;
-            text-decoration: none;
-            border-radius: 6px;
-        }
-        footer {
-            background: #1b5e20;
-            color: white;
-            padding: 20px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Green Campus | Home</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
 </head>
 <body>
 
 <header>
-    <h1>🌱 Green Campus</h1>
-    <p>Save Nature, Save Future</p>
+    <h1>🌿 Green Campus</h1>
+    <p>Environmental Monitoring and Management System</p>
 </header>
 
-
-    <nav>
+<nav>
     <a href="index.html">Home</a>
-    <a href="air.html">Air Management</a>
-    <a href="water.html">Water Management</a>
-    <a href="waste.html">Waste Management</a>
-    <a href="electricity.html">Electricity Management</a>
-    <a href="report.html">Report Issues</a>
+    <a href="about.html">About</a>
+    <a href="air.html">Air</a>
+    <a href="water.html">Water</a>
+    <a href="waste.html">Waste</a>
+    <a href="report.html">Report Issue</a>
+    <a href="dashboard.html">Dashboard</a>
 </nav>
 
-
-<div class="welcome">
+<section class="hero">
     <h2>Welcome to Green Campus</h2>
-    <p>
-        Welcome to our Green Campus initiative!
-        Our aim is to create a clean, healthy and
-        sustainable environment. Explore our pages
-        to learn about air quality, water conservation,
-        waste management and electricity saving.
-        Together, let's make our campus greener.
-    </p>
+    <p>Building a cleaner, healthier and greener campus together.</p>
+    <a href="about.html" class="btn">Explore Project</a>
+    <a href="report.html" class="btn">Report an Issue</a>
+</section>
 
-    <div class="card">
-        <h2>🌍 Protect Our Environment</h2>
-        <p>Small steps today create a better tomorrow.</p>
-        <a href="air.html">Explore Our Project</a>
+<div class="container">
+    <h2>Our Environmental Monitoring Areas</h2>
+
+    <div class="grid">
+        <div class="card">
+            <h3>🌫️ Air Quality</h3>
+            <p>Monitor and understand campus air quality.</p>
+            <a href="air.html">Learn More</a>
+        </div>
+
+        <div class="card">
+            <h3>💧 Water Quality</h3>
+            <p>Promote clean and safe water resources.</p>
+            <a href="water.html">Learn More</a>
+        </div>
+
+        <div class="card">
+            <h3>♻️ Waste Management</h3>
+            <p>Encourage proper waste segregation and recycling.</p>
+            <a href="waste.html">Learn More</a>
+        </div>
+
+        <div class="card">
+            <h3>📊 Dashboard</h3>
+            <p>View submitted environmental reports.</p>
+            <a href="dashboard.html">View Dashboard</a>
+        </div>
     </div>
 </div>
 
 <footer>
-    <p>© 2026 Green Campus</p>
+    <p>© 2026 Green Campus | Save Nature, Save Future 🌍</p>
 </footer>
 
 </body>
 </html>
-```
+
+
