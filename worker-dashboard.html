@@ -1,1 +1,118 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Worker Dashboard | Green Campus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>🌿 Green Campus</h1>
+    <p>Maintenance Worker Dashboard</p>
+</header>
+
+<nav>
+    <a href="home.html">Home</a>
+    <a href="admin-dashboard.html">Admin Dashboard</a>
+</nav>
+
+<main class="container">
+
+<section class="card">
+    <h2>👷 Maintenance Tasks</h2>
+    <p>Select your maintenance team to view assigned complaints.</p>
+
+    <label for="workerTeam">Maintenance Team</label>
+    <select id="workerTeam">
+        <option value="">Select Team</option>
+        <option value="Plumber">Plumber</option>
+        <option value="Electrician">Electrician</option>
+        <option value="Cleaning Team">Cleaning Team</option>
+        <option value="Gardening Team">Gardening Team</option>
+        <option value="Maintenance Team">Maintenance Team</option>
+    </select>
+</section>
+
+<section class="card">
+    <h2>📋 Assigned Complaints</h2>
+    <div id="workerComplaintList"></div>
+</section>
+
+</main>
+
+<footer>
+    Green Campus | Maintenance Management 🌍
+</footer>
+
+<script>
+const REPORT_KEY = "greenCampusReports";
+
+function getWorkerReports() {
+    try {
+        const reports = JSON.parse(
+            localStorage.getItem(REPORT_KEY) || "[]"
+        );
+        return Array.isArray(reports) ? reports : [];
+    } catch {
+        return [];
+    }
+}
+
+function loadWorkerComplaints() {
+    const team = document.getElementById("workerTeam").value;
+    const list = document.getElementById("workerComplaintList");
+
+    list.replaceChildren();
+
+    if (!team) {
+        list.textContent = "Please select your maintenance team.";
+        return;
+    }
+
+    const reports = getWorkerReports().filter(
+        report => report.assignedWorker === team
+    );
+
+    if (reports.length === 0) {
+        list.textContent = "No complaints assigned to this team.";
+        return;
+    }
+
+    reports.forEach(report => {
+        const card = document.createElement("div");
+        card.className = "complaint-item";
+
+        const details = [
+            ["Complaint ID", report.id],
+            ["Category", report.category],
+            ["Location", report.location],
+            ["Description", report.description],
+            ["Status", report.status]
+        ];
+
+        details.forEach(([label, value]) => {
+            const p = document.createElement("p");
+            const strong = document.createElement("strong");
+
+            strong.textContent = label + ": ";
+            p.appendChild(strong);
+            p.appendChild(document.createTextNode(value || ""));
+            card.appendChild(p);
+        });
+
+        list.appendChild(card);
+    });
+}
+
+document.getElementById("workerTeam")
+    .addEventListener("change", loadWorkerComplaints);
+
+loadWorkerComplaints();
+</script>
+
+</body>
+</html>
