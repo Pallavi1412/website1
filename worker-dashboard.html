@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Worker Dashboard | Green Campus</title>
 <link rel="stylesheet" href="style.css">
+<script src="notifications.js" defer></script>
 </head>
 
 <body>
@@ -105,6 +106,24 @@ function addDetail(card, label, value) {
     card.appendChild(p);
 }
 
+function addPhoto(card, title, source) {
+    if (!source) return;
+
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+
+    const image = document.createElement("img");
+    image.src = source;
+    image.alt = title;
+    image.style.width = "100%";
+    image.style.maxWidth = "350px";
+    image.style.borderRadius = "10px";
+    image.style.marginTop = "10px";
+
+    card.appendChild(heading);
+    card.appendChild(image);
+}
+
 function loadWorkerDashboard() {
     const worker = getCurrentWorker();
     if (!worker) return;
@@ -147,20 +166,7 @@ function loadWorkerDashboard() {
         addDetail(card, "Description", report.description);
         addDetail(card, "Status", report.status);
 
-        if (report.beforePhoto) {
-            const beforeTitle = document.createElement("h3");
-            beforeTitle.textContent = "📸 Problem Photo";
-
-            const beforeImage = document.createElement("img");
-            beforeImage.src = report.beforePhoto;
-            beforeImage.alt = "Problem before maintenance";
-            beforeImage.style.width = "100%";
-            beforeImage.style.maxWidth = "350px";
-            beforeImage.style.borderRadius = "10px";
-
-            card.appendChild(beforeTitle);
-            card.appendChild(beforeImage);
-        }
+        addPhoto(card, "📸 Problem Photo", report.beforePhoto);
 
         if (report.status === "Pending") {
             const startButton = document.createElement("button");
@@ -214,4 +220,100 @@ function loadWorkerDashboard() {
                         r.id === report.id &&
                         r.assignedWorker === worker.team &&
                         r.status === "In Progress"
-          
+                            ? {
+                                ...r,
+                                completionPhoto: reader.result,
+                                status: "Work Completed"
+                              }
+                            : r
+                    );
+
+                    try {
+                        saveReports(updated);
+
+                        if (typeof addNotification === "function") {
+                            addNotification(
+                                "Admin",
+                                "Worker completed complaint " + report.id +
+                                ". Please verify the photo."
+                            );
+
+                            addNotification(
+                                "User",
+                                "Work completed for complaint " + report.id +
+                                ". Awaiting admin approval.",
+                                report.userId
+                            );
+                        }
+
+                        alert("Work submitted for admin approval!");
+                        loadWorkerDashboard();
+                    } catch {
+                        alert("Storage full. Try a smaller photo.");
+                    }
+                };
+
+                reader.readAsDataURL(file);
+            });
+
+            card.appendChild(label);
+            card.appendChild(input);
+            card.appendChild(button);
+        }
+
+        addPhoto(card, "✅ Completed Work Photo", report.completionPhoto);
+
+        list.appendChild(card);
+    });
+}
+
+function updateStatus(id, status) {
+    const worker = getCurrentWorker();
+    if (!worker) return;
+
+    const reports = getReports().map(r =>
+        r.id === id &&
+        r.assignedWorker === worker.team &&
+        r.status === "Pending" &&
+        status === "In Progress"
+            ? { ...r, status }
+            : r
+    );
+
+    try {
+        saveReports(reports);
+
+        const report = reports.find(r => r.id === id);
+
+        if (report && typeof addNotification === "function") {
+            addNotification(
+                "Admin",
+                "Work started on complaint " + id
+            );
+
+            addNotification(
+                "User",
+                "Work started on your complaint " + id,
+                report.userId
+            );
+        }
+
+        loadWorkerDashboard();
+    } catch {
+        alert("Unable to update work status.");
+    }
+}
+
+document.getElementById("logoutBtn")
+    .addEventListener("click", function(event) {
+        event.preventDefault();
+        localStorage.removeItem(SESSION_KEY);
+        window.location.href = "worker-login.html";
+    });
+
+loadWorkerDashboard();
+</script>
+
+<script src="notifications.js"></script>
+</body>
+</html>
