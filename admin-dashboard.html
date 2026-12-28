@@ -3,9 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Admin Dashboard | Green Campus</title>
+
 <link rel="stylesheet" href="style.css">
 <script src="script.js" defer></script>
+<script src="notifications.js" defer></script>
 </head>
 
 <body>
@@ -16,6 +19,7 @@
 </header>
 
 <nav>
+    <a href="home.html">Home</a>
     <a href="admin-dashboard.html">Dashboard</a>
     <a href="worker-dashboard.html">Worker Tasks</a>
     <a href="#" onclick="logout(); return false;">Logout</a>
@@ -25,10 +29,14 @@
 
 <section class="card">
     <h2>🛡️ Welcome Administrator</h2>
-    <p>Manage environmental complaints and verify completed work.</p>
+    <p>
+        Manage environmental complaints, assign maintenance teams,
+        and verify completed work.
+    </p>
 </section>
 
 <section class="stats">
+
     <div class="stat-card">
         <h3>Total Complaints</h3>
         <p id="adminTotal">0</p>
@@ -48,14 +56,21 @@
         <h3>Resolved</h3>
         <p id="adminResolved">0</p>
     </div>
+
 </section>
 
 <section class="card">
+
     <h2>📋 Environmental Complaints</h2>
 
-    <input type="text" id="searchComplaint"
-           placeholder="Search complaints...">
+    <label for="searchComplaint">Search Complaints</label>
+    <input
+        type="text"
+        id="searchComplaint"
+        placeholder="Search by name, location or category"
+    >
 
+    <label for="filterStatus">Filter by Status</label>
     <select id="filterStatus">
         <option value="All">All Status</option>
         <option value="Pending">Pending</option>
@@ -65,6 +80,7 @@
     </select>
 
     <div id="adminComplaintList"></div>
+
 </section>
 
 <section class="card">
@@ -80,16 +96,24 @@
 </footer>
 
 <script>
-window.addEventListener("load", () => {
-    loadAdminDashboard();
+window.addEventListener("load", function () {
+
+    if (typeof loadAdminDashboard === "function") {
+        loadAdminDashboard();
+    }
 
     document.getElementById("searchComplaint")
-        .addEventListener("input", loadAdminDashboard);
+        .addEventListener("input", function () {
+            loadAdminDashboard();
+        });
 
     document.getElementById("filterStatus")
-        .addEventListener("change", loadAdminDashboard);
+        .addEventListener("change", function () {
+            loadAdminDashboard();
+        });
+
 });
 </script>
-<script src="notifications.js"></script>
+
 </body>
 </html>
