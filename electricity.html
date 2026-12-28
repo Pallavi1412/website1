@@ -1,1 +1,170 @@
 
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electricity Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f8ff;
+            color: #333;
+        }
+
+        header {
+            background: #1565c0;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        nav {
+            background: #0d47a1;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 15px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #1565c0;
+            margin-bottom: 15px;
+        }
+
+        .tips li {
+            margin: 12px 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #1565c0;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d47a1;
+        }
+
+        #result {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #1565c0;
+        }
+
+        footer {
+            background: #0d47a1;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>⚡ Electricity Management</h1>
+    <p>Save Electricity, Save Energy, Save Future</p>
+</header>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="air.html">Air</a>
+    <a href="waste.html">Waste</a>
+    <a href="electricity.html">Electricity</a>
+</nav>
+
+<div class="container">
+
+    <div class="card">
+        <h2>About Electricity Conservation</h2>
+        <p>
+            Electricity is an essential part of our daily life.
+            Conserving electricity helps reduce energy costs,
+            protect natural resources and reduce environmental pollution.
+            We should use electricity wisely to create a sustainable future.
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>Why Should We Save Electricity?</h2>
+        <ul class="tips">
+            <li>Reduces electricity bills.</li>
+            <li>Protects natural resources.</li>
+            <li>Reduces greenhouse gas emissions.</li>
+            <li>Helps prevent unnecessary energy wastage.</li>
+            <li>Supports a sustainable environment.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>Electricity Saving Tips</h2>
+        <ul class="tips">
+            <li>Switch off lights when not in use.</li>
+            <li>Use LED bulbs instead of traditional bulbs.</li>
+            <li>Unplug chargers when not needed.</li>
+            <li>Use energy-efficient appliances.</li>
+            <li>Make maximum use of natural sunlight.</li>
+            <li>Use fans and air conditioners efficiently.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>Electricity Consumption Calculator</h2>
+
+        <label>Appliance Name:</label>
+        <input type="text" id="appliance"
+        placeholder="Example: Fan">
+
+        <label>Power Rating (Watts):</label>
+        <input type="number" id="power"
+        placeholder="Example: 75" min="0">
+
+        <label>Usage Hours Per Day:</label>
+        <input type="number" id="hours"
+        placeholder="Example: 8" min="0">
+
+        <label>Number of Days:</label>
+        <input type="number" id="days"
+        placeholder="Example: 30" min="0">
+
+        <button onclick="calculateElectricity()">
