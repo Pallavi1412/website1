@@ -1,114 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Student Registration | Green Campus</title>
-
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register | Green Campus</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
 </head>
 
 <body>
 
 <header>
-    <h1>🌿 Green Campus</h1>
-    <p>Create Your Student Account</p>
+<h1>🌿 Green Campus</h1>
+<p>Create Your Account</p>
 </header>
 
 <nav>
-    <a href="index.html">Welcome</a>
-    <a href="home.html">Home</a>
-    <a href="login.html">User Login</a>
+<a href="index.html">Welcome</a>
+<a href="home.html">Home</a>
+<a href="login.html">Login</a>
 </nav>
 
 <main class="container">
 
-    <section class="card auth-card">
+<section class="card auth-card">
 
-        <h2>📝 Student Registration</h2>
+<h2>📝 User Registration</h2>
 
-        <p>Join Green Campus and help make our campus greener!</p>
+<p>Join Green Campus and help create a cleaner environment.</p>
 
-        <form id="registerForm" onsubmit="registerUser(event)">
+<form id="registerForm" onsubmit="registerUser(event)">
 
-            <label for="regName">Full Name</label>
-            <input
-                type="text"
-                id="regName"
-                placeholder="Enter your full name"
-                required
-            >
+<label for="regName">Full Name</label>
+<input type="text" id="regName"
+placeholder="Enter your full name" required>
 
-            <label for="regEmail">Email Address</label>
-            <input
-                type="email"
-                id="regEmail"
-                placeholder="Enter your email address"
-                required
-            >
+<label for="regEmail">Email Address</label>
+<input type="email" id="regEmail"
+placeholder="Enter your email" required>
 
-            <label for="regDepartment">Department</label>
-            <select id="regDepartment" required>
-                <option value="">Select Department</option>
-                <option value="Computer Science">Computer Science</option>
-                <option value="Information Technology">Information Technology</option>
-                <option value="Electronics">Electronics</option>
-                <option value="Mechanical">Mechanical</option>
-                <option value="Civil">Civil</option>
-                <option value="Electrical">Electrical</option>
-                <option value="Other">Other</option>
-            </select>
+<label for="regDepartment">Department</label>
 
-            <label for="regRole">Account Type</label>
-            <select id="regRole" required>
-                <option value="">Select Account Type</option>
-                <option value="Student">Student</option>
-                <option value="Staff">Staff</option>
-            </select>
+<select id="regDepartment" required>
+<option value="">Select Department</option>
+<option value="Computer Science">Computer Science</option>
+<option value="Information Technology">Information Technology</option>
+<option value="Electronics">Electronics</option>
+<option value="Mechanical">Mechanical</option>
+<option value="Civil">Civil</option>
+<option value="Electrical">Electrical</option>
+<option value="Other">Other</option>
+</select>
 
-            <label for="regPassword">Password</label>
-            <input
-                type="password"
-                id="regPassword"
-                placeholder="Minimum 8 characters"
-                minlength="8"
-                required
-            >
+<input type="hidden" id="regRole" value="Student">
 
-            <label for="confirmPassword">Confirm Password</label>
-            <input
-                type="password"
-                id="confirmPassword"
-                placeholder="Re-enter your password"
-                minlength="8"
-                required
-            >
+<label for="regPassword">Password</label>
+<input type="password" id="regPassword"
+placeholder="Minimum 8 characters"
+minlength="8" required>
 
-            <button type="submit">
-                Create Account
-            </button>
+<label for="confirmPassword">Confirm Password</label>
+<input type="password" id="confirmPassword"
+placeholder="Confirm your password" required>
 
-        </form>
+<button type="submit">Create Account</button>
 
-        <p id="registerMessage" aria-live="polite"></p>
+</form>
 
-        <p>
-            Already have an account?
-            <a href="login.html">Login here</a>
-        </p>
+<p id="registerMessage" aria-live="polite"></p>
 
-        <p>
-            <a href="home.html">← Back to Home</a>
-        </p>
+<p>
+Already registered?
+<a href="login.html">Login Here</a>
+</p>
 
-    </section>
+<p>
+<a href="home.html">← Back to Home</a>
+</p>
+
+</section>
 
 </main>
 
 <footer>
-    Green Campus | Join the Green Movement 🌍
+Green Campus | Save Nature, Save Future 🌍
 </footer>
 
 </body>
