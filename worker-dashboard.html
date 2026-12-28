@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,47 +10,46 @@
 <body>
 
 <header>
-    <h1>🌿 Green Campus</h1>
-    <p>Maintenance Worker Dashboard</p>
+<h1>🌿 Green Campus</h1>
+<p>Maintenance Worker Dashboard</p>
 </header>
 
 <nav>
-    <a href="home.html">Home</a>
-    <a href="admin-dashboard.html">Admin Dashboard</a>
+<a href="home.html">Home</a>
+<a href="admin-dashboard.html">Admin Dashboard</a>
 </nav>
 
 <main class="container">
 
 <section class="card">
-    <h2>👷 Maintenance Tasks</h2>
-    <p>Select your maintenance team to view assigned complaints.</p>
+<h2>👷 My Assigned Tasks</h2>
 
-    <label for="workerTeam">Maintenance Team</label>
-    <select id="workerTeam">
-        <option value="">Select Team</option>
-        <option value="Plumber">Plumber</option>
-        <option value="Electrician">Electrician</option>
-        <option value="Cleaning Team">Cleaning Team</option>
-        <option value="Gardening Team">Gardening Team</option>
-        <option value="Maintenance Team">Maintenance Team</option>
-    </select>
+<label for="workerTeam">Select Maintenance Team</label>
+<select id="workerTeam">
+<option value="">Select Team</option>
+<option value="Plumber">Plumber</option>
+<option value="Electrician">Electrician</option>
+<option value="Cleaning Team">Cleaning Team</option>
+<option value="Gardening Team">Gardening Team</option>
+<option value="Maintenance Team">Maintenance Team</option>
+</select>
 </section>
 
 <section class="card">
-    <h2>📋 Assigned Complaints</h2>
-    <div id="workerComplaintList"></div>
+<h2>📋 Assigned Complaints</h2>
+<div id="workerComplaintList"></div>
 </section>
 
 </main>
 
 <footer>
-    Green Campus | Maintenance Management 🌍
+Green Campus | Maintenance Management 🌍
 </footer>
 
 <script>
 const REPORT_KEY = "greenCampusReports";
 
-function getWorkerReports() {
+function getReports() {
     try {
         const reports = JSON.parse(
             localStorage.getItem(REPORT_KEY) || "[]"
@@ -62,6 +60,19 @@ function getWorkerReports() {
     }
 }
 
+function saveReports(reports) {
+    localStorage.setItem(REPORT_KEY, JSON.stringify(reports));
+}
+
+function addText(card, label, value) {
+    const p = document.createElement("p");
+    const strong = document.createElement("strong");
+    strong.textContent = label + ": ";
+    p.appendChild(strong);
+    p.appendChild(document.createTextNode(value || ""));
+    card.appendChild(p);
+}
+
 function loadWorkerComplaints() {
     const team = document.getElementById("workerTeam").value;
     const list = document.getElementById("workerComplaintList");
@@ -69,16 +80,16 @@ function loadWorkerComplaints() {
     list.replaceChildren();
 
     if (!team) {
-        list.textContent = "Please select your maintenance team.";
+        list.textContent = "Select your team to view tasks.";
         return;
     }
 
-    const reports = getWorkerReports().filter(
+    const reports = getReports().filter(
         report => report.assignedWorker === team
     );
 
-    if (reports.length === 0) {
-        list.textContent = "No complaints assigned to this team.";
+    if (!reports.length) {
+        list.textContent = "No tasks assigned to this team.";
         return;
     }
 
@@ -86,26 +97,110 @@ function loadWorkerComplaints() {
         const card = document.createElement("div");
         card.className = "complaint-item";
 
-        const details = [
-            ["Complaint ID", report.id],
-            ["Category", report.category],
-            ["Location", report.location],
-            ["Description", report.description],
-            ["Status", report.status]
-        ];
+        addText(card, "Complaint ID", report.id);
+        addText(card, "Category", report.category);
+        addText(card, "Location", report.location);
+        addText(card, "Description", report.description);
+        addText(card, "Status", report.status);
 
-        details.forEach(([label, value]) => {
-            const p = document.createElement("p");
-            const strong = document.createElement("strong");
+        if (report.status === "Pending") {
+            const startButton = document.createElement("button");
+            startButton.textContent = "Start Work";
 
-            strong.textContent = label + ": ";
-            p.appendChild(strong);
-            p.appendChild(document.createTextNode(value || ""));
-            card.appendChild(p);
-        });
+            startButton.addEventListener("click", () => {
+                updateStatus(report.id, "In Progress");
+            });
+
+            card.appendChild(startButton);
+        }
+
+        if (report.status === "In Progress") {
+            const label = document.createElement("label");
+            label.textContent = "Upload Completed Work Photo";
+
+            const input = document.createElement("input");
+            input.type = "file";
+            input.accept = "image/*";
+
+            const button = document.createElement("button");
+            button.textContent = "Mark Work Completed";
+
+            button.addEventListener("click", () => {
+                if (!input.files.length) {
+                    alert("Please upload a completion photo.");
+                    return;
+                }
+
+                const file = input.files[0];
+
+                if (!file.type.startsWith("image/")) {
+                    alert("Please select an image.");
+                    return;
+                }
+
+                if (file.size > 500000) {
+                    alert("Please select an image smaller than 500 KB.");
+                    return;
+                }
+
+                const reader = new FileReader();
+
+                reader.onload = () => {
+                    const reports = getReports();
+
+                    const updated = reports.map(r =>
+                        r.id === report.id
+                            ? {
+                                ...r,
+                                completionPhoto: reader.result,
+                                status: "Work Completed"
+                              }
+                            : r
+                    );
+
+                    try {
+                        saveReports(updated);
+                        alert("Work submitted for admin verification!");
+                        loadWorkerComplaints();
+                    } catch {
+                        alert("Unable to save photo. Try a smaller image.");
+                    }
+                };
+
+                reader.readAsDataURL(file);
+            });
+
+            card.appendChild(label);
+            card.appendChild(input);
+            card.appendChild(button);
+        }
+
+        if (report.completionPhoto) {
+            const image = document.createElement("img");
+            image.src = report.completionPhoto;
+            image.alt = "Completed Work";
+            image.style.width = "100%";
+            image.style.maxWidth = "350px";
+            image.style.borderRadius = "10px";
+            image.style.marginTop = "12px";
+            card.appendChild(image);
+        }
 
         list.appendChild(card);
     });
+}
+
+function updateStatus(id, status) {
+    const reports = getReports().map(r =>
+        r.id === id ? {...r, status} : r
+    );
+
+    try {
+        saveReports(reports);
+        loadWorkerComplaints();
+    } catch {
+        alert("Unable to update work status.");
+    }
 }
 
 document.getElementById("workerTeam")
