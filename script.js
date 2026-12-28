@@ -1,109 +1,345 @@
 
-/* ===============================
-   GREEN CAMPUS - REPORT FUNCTIONS
-================================ */
+/* =====================================
+   GREEN CAMPUS - MAIN JAVASCRIPT
+===================================== */
 
-function getReports() {
+const USER_KEY = "greenCampusUsers";
+const REPORT_KEY = "greenCampusReports";
+const SESSION_KEY = "loggedInUser";
+
+// Demonstration administrator credentials
+const ADMIN_EMAIL = "admin@greencampus.com";
+const ADMIN_PASSWORD = "Admin@123";
+
+
+/* =====================================
+   STORAGE FUNCTIONS
+===================================== */
+
+function readStorage(key) {
     try {
-        const reports = JSON.parse(
-            localStorage.getItem("greenCampusReports") || "[]"
-        );
-        return Array.isArray(reports) ? reports : [];
+        const data = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(data) ? data : [];
     } catch (error) {
         return [];
     }
 }
 
-function saveReports(reports) {
-    localStorage.setItem(
-        "greenCampusReports",
-        JSON.stringify(reports)
-    );
+function getUsers() {
+    return readStorage(USER_KEY);
 }
 
-function submitReport(event) {
+function getReports() {
+    return readStorage(REPORT_KEY);
+}
+
+function saveUsers(users) {
+    localStorage.setItem(USER_KEY, JSON.stringify(users));
+}
+
+function saveReports(reports) {
+    localStorage.setItem(REPORT_KEY, JSON.stringify(reports));
+}
+
+function getCurrentUser() {
+    try {
+        return JSON.parse(localStorage.getItem(SESSION_KEY));
+    } catch (error) {
+        return null;
+    }
+}
+
+function showMessage(element, message, color) {
+    if (element) {
+        element.textContent = message;
+        element.style.color = color;
+    }
+}
+
+
+/* =====================================
+   STUDENT / STAFF REGISTRATION
+===================================== */
+
+function registerUser(event) {
     event.preventDefault();
 
-    const name = document.getElementById("name").value.trim();
-    const category = document.getElementById("category").value;
-    const location = document.getElementById("location").value.trim();
-    const description = document.getElementById("description").value.trim();
-    const message = document.getElementById("message");
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const department = document.getElementById("regDepartment").value;
+    const role = document.getElementById("regRole").value;
+    const password = document.getElementById("regPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
 
-    if (!name || !category || !location || !description) {
-        message.textContent = "Please fill in all the fields.";
-        message.style.color = "red";
+    const message = document.getElementById("registerMessage");
+
+    if (!name || !email || !department || !role || !password) {
+        showMessage(message, "Please fill in all fields.", "red");
         return;
     }
 
-    const reports = getReports();
+    if (password.length < 8) {
+        showMessage(message, "Password must contain at least 8 characters.", "red");
+        return;
+    }
 
-    reports.push({
-        id: Date.now(),
-        name,
-        category,
-        location,
-        description,
-        status: "Pending",
-        date: new Date().toLocaleString()
+    if (password !== confirmPassword) {
+        showMessage(message, "Passwords do not match!", "red");
+        return;
+    }
+
+    const users = getUsers();
+
+    if (users.some(user => user.email === email)) {
+        showMessage(message, "This email is already registered!", "red");
+        return;
+    }
+
+    users.push({
+        id: "USER-" + Date.now(),
+        name: name,
+        email: email,
+        department: department,
+        role: role,
+        password: password
     });
 
     try {
-        saveReports(reports);
+        saveUsers(users);
+
+        showMessage(
+            message,
+            "Registration successful! Please login.",
+            "green"
+        );
+
+        document.getElementById("registerForm").reset();
+
     } catch (error) {
-        message.textContent = "Unable to save report.";
-        message.style.color = "red";
-        return;
+        showMessage(message, "Unable to save account.", "red");
     }
-
-    message.textContent =
-        "Your environmental issue was submitted successfully!";
-    message.style.color = "green";
-
-    document.querySelector("form").reset();
 }
 
 
-/* ===============================
-   LOAD ENVIRONMENTAL REPORTS
-================================ */
+/* =====================================
+   USER LOGIN
+===================================== */
 
-function loadReports() {
-    const reports = getReports();
+function loginUser(event) {
+    event.preventDefault();
 
-    const total = document.getElementById("total");
-    const pending = document.getElementById("pending");
-    const resolved = document.getElementById("resolved");
-    const reportList = document.getElementById("reportList");
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword").value;
 
-    if (!total || !pending || !resolved || !reportList) {
+    const message = document.getElementById("loginMessage");
+
+    const users = getUsers();
+
+    const user = users.find(
+        account =>
+            account.email === email &&
+            account.password === password &&
+            ["Student", "Staff"].includes(account.role)
+    );
+
+    if (!user) {
+        showMessage(message, "Invalid email or password!", "red");
         return;
     }
 
-    total.textContent = reports.length;
+    try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            department: user.department,
+            role: user.role
+        }));
 
-    pending.textContent = reports.filter(
-        report => report.status === "Pending"
-    ).length;
+        window.location.href = "student-dashboard.html";
 
-    resolved.textContent = reports.filter(
-        report => report.status === "Resolved"
-    ).length;
+    } catch (error) {
+        showMessage(message, "Unable to start login session.", "red");
+    }
+}
 
-    reportList.replaceChildren();
+
+/* =====================================
+   ADMIN LOGIN
+===================================== */
+
+function adminLogin(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+    const password = document.getElementById("adminPassword").value;
+
+    const message = document.getElementById("adminLoginMessage");
+
+    if (
+        email === ADMIN_EMAIL &&
+        password === ADMIN_PASSWORD
+    ) {
+        try {
+            localStorage.setItem(SESSION_KEY, JSON.stringify({
+                id: "ADMIN-001",
+                name: "Administrator",
+                email: ADMIN_EMAIL,
+                role: "Admin"
+            }));
+
+            window.location.href = "admin-dashboard.html";
+
+        } catch (error) {
+            showMessage(message, "Unable to start admin session.", "red");
+        }
+
+    } else {
+        showMessage(message, "Invalid administrator credentials!", "red");
+    }
+}
+
+
+/* =====================================
+   ACCESS CONTROL
+===================================== */
+
+function requireUser() {
+    const user = getCurrentUser();
+
+    if (!user || !["Student", "Staff"].includes(user.role)) {
+        window.location.href = "login.html";
+        return null;
+    }
+
+    return user;
+}
+
+function requireAdmin() {
+    const user = getCurrentUser();
+
+    if (!user || user.role !== "Admin") {
+        window.location.href = "admin-login.html";
+        return null;
+    }
+
+    return user;
+}
+
+function checkUserAccess() {
+    return requireUser();
+}
+
+function logout() {
+    localStorage.removeItem(SESSION_KEY);
+    window.location.href = "index.html";
+}
+
+
+/* =====================================
+   SUBMIT COMPLAINT
+===================================== */
+
+function submitComplaint(event) {
+    event.preventDefault();
+
+    const user = requireUser();
+
+    if (!user) return;
+
+    const category = document.getElementById("complaintCategory").value;
+    const location = document.getElementById("complaintLocation").value.trim();
+    const description = document.getElementById("complaintDescription").value.trim();
+
+    const message = document.getElementById("complaintMessage");
+
+    if (!category || !location || !description) {
+        showMessage(message, "Please fill in all fields.", "red");
+        return;
+    }
+
+    const reports = getReports();
+
+    const complaint = {
+        id: "GC-" + Date.now(),
+        userId: user.id,
+        studentName: user.name,
+        studentEmail: user.email,
+        department: user.department || "",
+        category: category,
+        location: location,
+        description: description,
+        status: "Pending",
+        date: new Date().toLocaleString()
+    };
+
+    try {
+        reports.push(complaint);
+        saveReports(reports);
+
+        showMessage(
+            message,
+            "Complaint submitted successfully! Thank you.",
+            "green"
+        );
+
+        document.getElementById("complaintForm").reset();
+
+    } catch (error) {
+        showMessage(message, "Unable to save complaint.", "red");
+    }
+}
+
+
+/* =====================================
+   STUDENT DASHBOARD
+===================================== */
+
+function loadStudentDashboard() {
+    const user = requireUser();
+
+    if (!user) return;
+
+    const reports = getReports().filter(
+        report => report.userId === user.id
+    );
+
+    document.getElementById("studentWelcome").textContent =
+        "Welcome, " + user.name + "!";
+
+    document.getElementById("studentDetails").textContent =
+        user.email + " | " + user.role +
+        (user.department ? " | " + user.department : "");
+
+    document.getElementById("studentTotal").textContent =
+        reports.length;
+
+    document.getElementById("studentPending").textContent =
+        reports.filter(r => r.status === "Pending").length;
+
+    document.getElementById("studentProgress").textContent =
+        reports.filter(r => r.status === "In Progress").length;
+
+    document.getElementById("studentResolved").textContent =
+        reports.filter(r => r.status === "Resolved").length;
+
+    const list = document.getElementById("studentComplaintList");
+
+    list.replaceChildren();
 
     if (reports.length === 0) {
-        reportList.textContent =
-            "No environmental reports submitted yet.";
+        const p = document.createElement("p");
+        p.textContent = "You have not submitted any complaints yet.";
+        list.appendChild(p);
         return;
     }
 
     reports.slice().reverse().forEach(report => {
-        const item = document.createElement("div");
-        item.className = "report-item";
+        const card = document.createElement("div");
+        card.className = "complaint-item";
 
         const details = [
-            ["Student", report.name],
+            ["Complaint ID", report.id],
             ["Category", report.category],
             ["Location", report.location],
             ["Description", report.description],
@@ -118,232 +354,234 @@ function loadReports() {
             strong.textContent = label + ": ";
             p.appendChild(strong);
             p.appendChild(document.createTextNode(value || ""));
-            item.appendChild(p);
+
+            card.appendChild(p);
+        });
+
+        list.appendChild(card);
+    });
+}
+
+
+/* =====================================
+   ADMIN DASHBOARD
+===================================== */
+
+function loadAdminDashboard() {
+    const admin = requireAdmin();
+
+    if (!admin) return;
+
+    const reports = getReports();
+
+    document.getElementById("adminTotal").textContent =
+        reports.length;
+
+    document.getElementById("adminPending").textContent =
+        reports.filter(r => r.status === "Pending").length;
+
+    document.getElementById("adminProgress").textContent =
+        reports.filter(r => r.status === "In Progress").length;
+
+    document.getElementById("adminResolved").textContent =
+        reports.filter(r => r.status === "Resolved").length;
+
+    const users = getUsers();
+
+    document.getElementById("userCount").textContent =
+        "Total Registered Users: " + users.length;
+
+    const userList = document.getElementById("registeredUserList");
+
+    userList.replaceChildren();
+
+    if (users.length === 0) {
+        userList.textContent = "No registered users yet.";
+    } else {
+        users.forEach(user => {
+            const card = document.createElement("div");
+            card.className = "complaint-item";
+
+            const details = [
+                ["Name", user.name],
+                ["Email", user.email],
+                ["Department", user.department],
+                ["Role", user.role]
+            ];
+
+            details.forEach(([label, value]) => {
+                const p = document.createElement("p");
+                const strong = document.createElement("strong");
+
+                strong.textContent = label + ": ";
+                p.appendChild(strong);
+                p.appendChild(document.createTextNode(value || ""));
+
+                card.appendChild(p);
+            });
+
+            userList.appendChild(card);
+        });
+    }
+
+    displayAdminComplaints(reports);
+}
+
+
+/* =====================================
+   ADMIN SEARCH AND FILTER
+===================================== */
+
+function displayAdminComplaints(reports) {
+    const list = document.getElementById("adminComplaintList");
+
+    const searchInput = document.getElementById("searchComplaint");
+    const filterInput = document.getElementById("filterStatus");
+
+    const search = searchInput.value.trim().toLowerCase();
+    const status = filterInput.value;
+
+    const filtered = reports.filter(report => {
+        const matchesSearch = [
+            report.studentName,
+            report.studentEmail,
+            report.location,
+            report.category,
+            report.id
+        ].some(value =>
+            String(value || "").toLowerCase().includes(search)
+        );
+
+        const matchesStatus =
+            status === "All" || report.status === status;
+
+        return matchesSearch && matchesStatus;
+    });
+
+    list.replaceChildren();
+
+    if (filtered.length === 0) {
+        list.textContent = "No matching complaints found.";
+        return;
+    }
+
+    filtered.slice().reverse().forEach(report => {
+        const card = document.createElement("div");
+        card.className = "complaint-item";
+
+        const details = [
+            ["Complaint ID", report.id],
+            ["Student Name", report.studentName],
+            ["Student Email", report.studentEmail],
+            ["Department", report.department],
+            ["Category", report.category],
+            ["Location", report.location],
+            ["Description", report.description],
+            ["Date", report.date],
+            ["Current Status", report.status]
+        ];
+
+        details.forEach(([label, value]) => {
+            const p = document.createElement("p");
+            const strong = document.createElement("strong");
+
+            strong.textContent = label + ": ";
+            p.appendChild(strong);
+            p.appendChild(document.createTextNode(value || ""));
+
+            card.appendChild(p);
         });
 
         const statusLabel = document.createElement("label");
-        statusLabel.textContent = "Update Status";
+        statusLabel.textContent = "Update Complaint Status";
 
         const select = document.createElement("select");
 
-        ["Pending", "In Progress", "Resolved"].forEach(status => {
+        ["Pending", "In Progress", "Resolved"].forEach(value => {
             const option = document.createElement("option");
-            option.value = status;
-            option.textContent = status;
-            option.selected = report.status === status;
+            option.value = value;
+            option.textContent = value;
+            option.selected = report.status === value;
             select.appendChild(option);
         });
 
         select.addEventListener("change", function() {
-            updateStatus(report.id, this.value);
+            updateComplaintStatus(report.id, this.value);
         });
 
-        item.appendChild(statusLabel);
-        item.appendChild(select);
+        card.appendChild(statusLabel);
+        card.appendChild(select);
 
         const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete Report";
+        deleteButton.textContent = "Delete Complaint";
 
         deleteButton.addEventListener("click", function() {
-            deleteReport(report.id);
+            deleteComplaint(report.id);
         });
 
-        item.appendChild(deleteButton);
-        reportList.appendChild(item);
+        card.appendChild(deleteButton);
+        list.appendChild(card);
     });
 }
 
-function updateStatus(id, newStatus) {
+
+/* =====================================
+   UPDATE COMPLAINT STATUS
+===================================== */
+
+function updateComplaintStatus(id, newStatus) {
+    if (!requireAdmin()) return;
+
+    const validStatuses = ["Pending", "In Progress", "Resolved"];
+
+    if (!validStatuses.includes(newStatus)) return;
+
     const reports = getReports();
 
     const updatedReports = reports.map(report => {
         if (report.id === id) {
-            return { ...report, status: newStatus };
+            return {
+                ...report,
+                status: newStatus
+            };
         }
+
         return report;
     });
 
-    saveReports(updatedReports);
-    loadReports();
+    try {
+        saveReports(updatedReports);
+        loadAdminDashboard();
+    } catch (error) {
+        alert("Unable to update complaint.");
+    }
 }
 
-function deleteReport(id) {
-    if (!confirm("Are you sure you want to delete this report?")) {
-        return;
-    }
+
+/* =====================================
+   DELETE COMPLAINT
+===================================== */
+
+function deleteComplaint(id) {
+    if (!requireAdmin()) return;
+
+    const confirmed = confirm(
+        "Are you sure you want to delete this complaint?"
+    );
+
+    if (!confirmed) return;
 
     const reports = getReports();
 
-    saveReports(
-        reports.filter(report => report.id !== id)
-    );
-
-    loadReports();
-}
-
-
-/* ===============================
-   VOICE INPUT
-================================ */
-
-function startVoice() {
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-        alert("Voice input is not supported in this browser.");
-        return;
-    }
-
-    const recognition = new SpeechRecognition();
-
-    recognition.lang = "en-IN";
-    recognition.continuous = false;
-    recognition.interimResults = false;
-
-    recognition.onresult = function(event) {
-        const spokenText = event.results[0][0].transcript;
-        const description = document.getElementById("description");
-
-        if (description) {
-            description.value =
-                (description.value + " " + spokenText).trim();
-        }
-    };
-
-    recognition.onerror = function() {
-        alert("Voice input could not be completed. Please try again.");
-    };
-
-    recognition.start();
-}
-
-
-/* ===============================
-   STUDENT / STAFF REGISTRATION
-================================ */
-
-function registerUser(event) {
-    event.preventDefault();
-
-    const name = document.getElementById("regName").value.trim();
-    const email = document.getElementById("regEmail").value.trim().toLowerCase();
-    const role = document.getElementById("regRole").value;
-    const password = document.getElementById("regPassword").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
-    const message = document.getElementById("registerMessage");
-
-    if (password.length < 8) {
-        message.textContent = "Password must contain at least 8 characters.";
-        message.style.color = "red";
-        return;
-    }
-
-    if (password !== confirmPassword) {
-        message.textContent = "Passwords do not match!";
-        message.style.color = "red";
-        return;
-    }
-
-    let users = [];
-
     try {
-        users = JSON.parse(
-            localStorage.getItem("greenCampusUsers") || "[]"
+        saveReports(
+            reports.filter(report => report.id !== id)
         );
 
-        if (!Array.isArray(users)) {
-            users = [];
-        }
+        loadAdminDashboard();
+
     } catch (error) {
-        message.textContent = "Unable to read saved accounts.";
-        message.style.color = "red";
-        return;
+        alert("Unable to delete complaint.");
     }
-
-    if (users.some(user => user.email === email)) {
-        message.textContent = "Email already registered!";
-        message.style.color = "red";
-        return;
-    }
-
-    users.push({
-        name: name,
-        email: email,
-        role: role,
-        password: password
-    });
-
-    try {
-        localStorage.setItem(
-            "greenCampusUsers",
-            JSON.stringify(users)
-        );
-    } catch (error) {
-        message.textContent = "Unable to save your account.";
-        message.style.color = "red";
-        return;
-    }
-
-    message.textContent =
-        "Registration successful! Please login.";
-
-    message.style.color = "green";
-
-    document.querySelector("form").reset();
-}
-
-
-/* ===============================
-   STUDENT / STAFF LOGIN
-================================ */
-
-function loginUser(event) {
-    event.preventDefault();
-
-    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-    const password = document.getElementById("loginPassword").value;
-    const message = document.getElementById("loginMessage");
-
-    let users = [];
-
-    try {
-        users = JSON.parse(
-            localStorage.getItem("greenCampusUsers") || "[]"
-        );
-
-        if (!Array.isArray(users)) {
-            users = [];
-        }
-    } catch (error) {
-        message.textContent = "Unable to read accounts.";
-        message.style.color = "red";
-        return;
-    }
-
-    const user = users.find(
-        u => u.email === email && u.password === password
-    );
-
-    if (!user) {
-        message.textContent = "Invalid email or password!";
-        message.style.color = "red";
-        return;
-    }
-
-    localStorage.setItem(
-        "loggedInUser",
-        JSON.stringify({
-            name: user.name,
-            email: user.email,
-            role: user.role
-        })
-    );
-
-    message.textContent =
-        "Login successful! Welcome " + user.name;
-
-    message.style.color = "green";
 }
 
