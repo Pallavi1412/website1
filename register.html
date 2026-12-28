@@ -1,10 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Student Registration | Green Campus</title>
+
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
@@ -22,11 +23,13 @@
     <a href="login.html">User Login</a>
 </nav>
 
-<div class="container">
+<main class="container">
 
-    <div class="card auth-card">
+    <section class="card auth-card">
 
         <h2>📝 Student Registration</h2>
+
+        <p>Join Green Campus and help make our campus greener!</p>
 
         <form id="registerForm" onsubmit="registerUser(event)">
 
@@ -42,7 +45,7 @@
             <input
                 type="email"
                 id="regEmail"
-                placeholder="Enter your email"
+                placeholder="Enter your email address"
                 required
             >
 
@@ -79,10 +82,13 @@
                 type="password"
                 id="confirmPassword"
                 placeholder="Re-enter your password"
+                minlength="8"
                 required
             >
 
-            <button type="submit">Create Account</button>
+            <button type="submit">
+                Create Account
+            </button>
 
         </form>
 
@@ -97,9 +103,9 @@
             <a href="home.html">← Back to Home</a>
         </p>
 
-    </div>
+    </section>
 
-</div>
+</main>
 
 <footer>
     Green Campus | Join the Green Movement 🌍
