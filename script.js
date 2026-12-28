@@ -345,4 +345,164 @@ function displayAdminComplaints(reports) {
         const matchesSearch = [
             r.studentName,
             r.studentEmail,
-          
+            r.location,
+            r.category,
+            r.id
+        ].some(v => String(v || "").toLowerCase().includes(search));
+
+        return matchesSearch &&
+            (filter === "All" || r.status === filter);
+    });
+
+    if (!filtered.length) {
+        list.textContent = "No matching complaints found.";
+        return;
+    }
+
+    filtered.slice().reverse().forEach(report => {
+        const card = document.createElement("div");
+        card.className = "complaint-item";
+
+        addDetail(card, "Complaint ID", report.id);
+        addDetail(card, "User", report.studentName);
+        addDetail(card, "Email", report.studentEmail);
+        addDetail(card, "Category", report.category);
+        addDetail(card, "Location", report.location);
+        addDetail(card, "Description", report.description);
+        addDetail(card, "Date", report.date);
+
+        // ASSIGN WORKER
+
+        const workerLabel = document.createElement("label");
+        workerLabel.textContent = "Assign Maintenance Team";
+
+        const workerSelect = document.createElement("select");
+
+        [
+            "Not Assigned",
+            "Plumber",
+            "Electrician",
+            "Cleaning Team",
+            "Gardening Team",
+            "Maintenance Team"
+        ].forEach(worker => {
+            const option = document.createElement("option");
+            option.value = worker;
+            option.textContent = worker;
+            option.selected =
+                (report.assignedWorker || "Not Assigned") === worker;
+            workerSelect.appendChild(option);
+        });
+
+        workerSelect.addEventListener("change", function () {
+            updateComplaintField(
+                report.id,
+                "assignedWorker",
+                this.value
+            );
+        });
+
+        card.appendChild(workerLabel);
+        card.appendChild(workerSelect);
+
+        // STATUS UPDATE
+
+        const statusLabel = document.createElement("label");
+        statusLabel.textContent = "Update Status";
+
+        const statusSelect = document.createElement("select");
+
+        ["Pending", "In Progress", "Resolved"].forEach(status => {
+            const option = document.createElement("option");
+            option.value = status;
+            option.textContent = status;
+            option.selected = report.status === status;
+            statusSelect.appendChild(option);
+        });
+
+        statusSelect.addEventListener("change", function () {
+            updateComplaintStatus(report.id, this.value);
+        });
+
+        card.appendChild(statusLabel);
+        card.appendChild(statusSelect);
+
+        // DELETE BUTTON
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete Complaint";
+
+        deleteButton.addEventListener("click", function () {
+            deleteComplaint(report.id);
+        });
+
+        card.appendChild(deleteButton);
+        list.appendChild(card);
+    });
+}
+
+// UPDATE COMPLAINT
+
+function updateComplaintField(id, field, value) {
+    if (!requireAdmin()) return;
+
+    if (field !== "assignedWorker") return;
+
+    const allowedWorkers = [
+        "Not Assigned",
+        "Plumber",
+        "Electrician",
+        "Cleaning Team",
+        "Gardening Team",
+        "Maintenance Team"
+    ];
+
+    if (!allowedWorkers.includes(value)) return;
+
+    const reports = getReports().map(r =>
+        r.id === id ? { ...r, [field]: value } : r
+    );
+
+    try {
+        saveReports(reports);
+        loadAdminDashboard();
+    } catch {
+        alert("Unable to save assignment.");
+    }
+}
+
+function updateComplaintStatus(id, status) {
+    if (!requireAdmin()) return;
+
+    if (!["Pending", "In Progress", "Resolved"].includes(status)) {
+        return;
+    }
+
+    const reports = getReports().map(r =>
+        r.id === id ? { ...r, status } : r
+    );
+
+    try {
+        saveReports(reports);
+        loadAdminDashboard();
+    } catch {
+        alert("Unable to update status.");
+    }
+}
+
+// DELETE COMPLAINT
+
+function deleteComplaint(id) {
+    if (!requireAdmin()) return;
+
+    if (!confirm("Delete this complaint?")) return;
+
+    const reports = getReports().filter(r => r.id !== id);
+
+    try {
+        saveReports(reports);
+        loadAdminDashboard();
+    } catch {
+        alert("Unable to delete complaint.");
+    }
+}
