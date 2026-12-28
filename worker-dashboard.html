@@ -10,50 +10,81 @@
 <body>
 
 <header>
-<h1>🌿 Green Campus</h1>
-<p>Maintenance Worker Dashboard</p>
+    <h1>🌿 Green Campus</h1>
+    <p>Maintenance Worker Dashboard</p>
 </header>
 
 <nav>
-<a href="home.html">Home</a>
-<a href="admin-dashboard.html">Admin Dashboard</a>
+    <a href="home.html">Home</a>
+    <a href="#" id="logoutBtn">Logout</a>
 </nav>
 
 <main class="container">
 
 <section class="card">
-<h2>👷 My Assigned Tasks</h2>
+    <h2 id="workerWelcome">👷 Welcome Worker!</h2>
+    <p id="workerDetails"></p>
+</section>
 
-<label for="workerTeam">Select Maintenance Team</label>
-<select id="workerTeam">
-<option value="">Select Team</option>
-<option value="Plumber">Plumber</option>
-<option value="Electrician">Electrician</option>
-<option value="Cleaning Team">Cleaning Team</option>
-<option value="Gardening Team">Gardening Team</option>
-<option value="Maintenance Team">Maintenance Team</option>
-</select>
+<section class="stats">
+    <div class="stat-card">
+        <h3>Total Assigned</h3>
+        <p id="workerTotal">0</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Pending</h3>
+        <p id="workerPending">0</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>In Progress</h3>
+        <p id="workerProgress">0</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Completed</h3>
+        <p id="workerCompleted">0</p>
+    </div>
 </section>
 
 <section class="card">
-<h2>📋 Assigned Complaints</h2>
-<div id="workerComplaintList"></div>
+    <h2>📋 My Assigned Complaints</h2>
+    <div id="workerComplaintList"></div>
 </section>
 
 </main>
 
 <footer>
-Green Campus | Maintenance Management 🌍
+    Green Campus | Maintenance Management 🌍
 </footer>
 
 <script>
 const REPORT_KEY = "greenCampusReports";
+const SESSION_KEY = "loggedInUser";
+
+function getCurrentWorker() {
+    try {
+        const user = JSON.parse(localStorage.getItem(SESSION_KEY));
+
+        if (!user || user.role !== "Worker" || !user.team) {
+            window.location.href = "worker-login.html";
+            return null;
+        }
+
+        return user;
+    } catch {
+        window.location.href = "worker-login.html";
+        return null;
+    }
+}
 
 function getReports() {
     try {
         const reports = JSON.parse(
             localStorage.getItem(REPORT_KEY) || "[]"
         );
+
         return Array.isArray(reports) ? reports : [];
     } catch {
         return [];
@@ -64,44 +95,72 @@ function saveReports(reports) {
     localStorage.setItem(REPORT_KEY, JSON.stringify(reports));
 }
 
-function addText(card, label, value) {
+function addDetail(card, label, value) {
     const p = document.createElement("p");
     const strong = document.createElement("strong");
+
     strong.textContent = label + ": ";
     p.appendChild(strong);
     p.appendChild(document.createTextNode(value || ""));
     card.appendChild(p);
 }
 
-function loadWorkerComplaints() {
-    const team = document.getElementById("workerTeam").value;
-    const list = document.getElementById("workerComplaintList");
+function loadWorkerDashboard() {
+    const worker = getCurrentWorker();
+    if (!worker) return;
 
-    list.replaceChildren();
+    document.getElementById("workerWelcome").textContent =
+        "👷 Welcome, " + worker.name + "!";
 
-    if (!team) {
-        list.textContent = "Select your team to view tasks.";
-        return;
-    }
+    document.getElementById("workerDetails").textContent =
+        worker.email + " | " + worker.team;
 
     const reports = getReports().filter(
-        report => report.assignedWorker === team
+        report => report.assignedWorker === worker.team
     );
 
+    document.getElementById("workerTotal").textContent = reports.length;
+    document.getElementById("workerPending").textContent =
+        reports.filter(r => r.status === "Pending").length;
+    document.getElementById("workerProgress").textContent =
+        reports.filter(r => r.status === "In Progress").length;
+    document.getElementById("workerCompleted").textContent =
+        reports.filter(r =>
+            ["Work Completed", "Resolved"].includes(r.status)
+        ).length;
+
+    const list = document.getElementById("workerComplaintList");
+    list.replaceChildren();
+
     if (!reports.length) {
-        list.textContent = "No tasks assigned to this team.";
+        list.textContent = "No complaints assigned to your team.";
         return;
     }
 
-    reports.forEach(report => {
+    reports.slice().reverse().forEach(report => {
         const card = document.createElement("div");
         card.className = "complaint-item";
 
-        addText(card, "Complaint ID", report.id);
-        addText(card, "Category", report.category);
-        addText(card, "Location", report.location);
-        addText(card, "Description", report.description);
-        addText(card, "Status", report.status);
+        addDetail(card, "Complaint ID", report.id);
+        addDetail(card, "Category", report.category);
+        addDetail(card, "Location", report.location);
+        addDetail(card, "Description", report.description);
+        addDetail(card, "Status", report.status);
+
+        if (report.beforePhoto) {
+            const beforeTitle = document.createElement("h3");
+            beforeTitle.textContent = "📸 Problem Photo";
+
+            const beforeImage = document.createElement("img");
+            beforeImage.src = report.beforePhoto;
+            beforeImage.alt = "Problem before maintenance";
+            beforeImage.style.width = "100%";
+            beforeImage.style.maxWidth = "350px";
+            beforeImage.style.borderRadius = "10px";
+
+            card.appendChild(beforeTitle);
+            card.appendChild(beforeImage);
+        }
 
         if (report.status === "Pending") {
             const startButton = document.createElement("button");
@@ -123,7 +182,7 @@ function loadWorkerComplaints() {
             input.accept = "image/*";
 
             const button = document.createElement("button");
-            button.textContent = "Mark Work Completed";
+            button.textContent = "Submit Completed Work";
 
             button.addEventListener("click", () => {
                 if (!input.files.length) {
@@ -139,75 +198,20 @@ function loadWorkerComplaints() {
                 }
 
                 if (file.size > 500000) {
-                    alert("Please select an image smaller than 500 KB.");
+                    alert("Image must be smaller than 500 KB.");
                     return;
                 }
 
                 const reader = new FileReader();
 
                 reader.onload = () => {
+                    const worker = getCurrentWorker();
+                    if (!worker) return;
+
                     const reports = getReports();
 
                     const updated = reports.map(r =>
-                        r.id === report.id
-                            ? {
-                                ...r,
-                                completionPhoto: reader.result,
-                                status: "Work Completed"
-                              }
-                            : r
-                    );
-
-                    try {
-                        saveReports(updated);
-                        alert("Work submitted for admin verification!");
-                        loadWorkerComplaints();
-                    } catch {
-                        alert("Unable to save photo. Try a smaller image.");
-                    }
-                };
-
-                reader.readAsDataURL(file);
-            });
-
-            card.appendChild(label);
-            card.appendChild(input);
-            card.appendChild(button);
-        }
-
-        if (report.completionPhoto) {
-            const image = document.createElement("img");
-            image.src = report.completionPhoto;
-            image.alt = "Completed Work";
-            image.style.width = "100%";
-            image.style.maxWidth = "350px";
-            image.style.borderRadius = "10px";
-            image.style.marginTop = "12px";
-            card.appendChild(image);
-        }
-
-        list.appendChild(card);
-    });
-}
-
-function updateStatus(id, status) {
-    const reports = getReports().map(r =>
-        r.id === id ? {...r, status} : r
-    );
-
-    try {
-        saveReports(reports);
-        loadWorkerComplaints();
-    } catch {
-        alert("Unable to update work status.");
-    }
-}
-
-document.getElementById("workerTeam")
-    .addEventListener("change", loadWorkerComplaints);
-
-loadWorkerComplaints();
-</script>
-
-</body>
-</html>
+                        r.id === report.id &&
+                        r.assignedWorker === worker.team &&
+                        r.status === "In Progress"
+          
