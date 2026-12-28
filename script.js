@@ -75,3 +75,94 @@ form.addEventListener("submit", function(event) {
 });
 
 displayReports();
+
+// SEARCH ENVIRONMENTAL ISSUES
+function searchIssues() {
+  const searchValue = document
+    .getElementById("issueSearch")
+    .value.toLowerCase().trim();
+
+  const cards = document.querySelectorAll(".explore-card");
+  const message = document.getElementById("searchMessage");
+
+  let found = 0;
+
+  cards.forEach(card => {
+    const searchableText = (
+      card.innerText + " " +
+      card.dataset.search
+    ).toLowerCase();
+
+    if (searchableText.includes(searchValue)) {
+      card.style.display = "block";
+      found++;
+    } else {
+      card.style.display = "none";
+    }
+  });
+
+  if (searchValue === "") {
+    message.textContent = "🌱 Explore all sustainability topics!";
+  } else if (found === 0) {
+    message.textContent =
+      "😔 No matching topic found. Try water, electricity, waste or air.";
+  } else {
+    message.textContent =
+      "🌿 " + found + " matching topic(s) found!";
+  }
+}
+
+// SEARCH WHILE TYPING
+document.getElementById("issueSearch")
+  .addEventListener("input", searchIssues);
+
+// SPEAKER / TEXT TO SPEECH
+const awarenessMessages = {
+  water: `Water is precious. We waste water in leaking taps,
+  bathrooms, overflowing tanks, gardens and canteens.
+  Always close taps after use, repair leaks and use water
+  carefully. Every drop matters. Save water, save life.`,
+
+  electricity: `Electricity conservation is important.
+  We waste electricity when lights, fans, computers
+  and air conditioners are left running in empty rooms.
+  Switch off appliances when they are not needed.
+  Save electricity and protect our future.`,
+
+  waste: `Waste pollution affects our environment.
+  Plastic waste, overflowing dustbins and improper
+  disposal create serious problems.
+  Separate wet and dry waste, reuse materials and recycle.
+  Keep our surroundings clean and green.`,
+
+  air: `Air pollution affects our health and environment.
+  Vehicle smoke, burning waste and construction dust
+  can pollute the air.
+  Use public transport, avoid burning waste and plant
+  trees. Let's work together for cleaner air.`
+};
+
+function speakInfo(topic) {
+  if (!("speechSynthesis" in window)) {
+    alert("Sorry! Your browser does not support speech.");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(
+    awarenessMessages[topic]
+  );
+
+  speech.lang = "en-IN";
+  speech.rate = 0.9;
+  speech.pitch = 1;
+  speech.volume = 1;
+
+  window.speechSynthesis.speak(speech);
+}
+
+// STOP SPEAKER WHEN LEAVING OR CLOSING PAGE
+window.addEventListener("beforeunload", () => {
+  window.speechSynthesis.cancel();
+});
