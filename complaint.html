@@ -1,1 +1,64 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Complaint | Green Campus</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body onload="checkUserAccess()">
+
+<header>
+    <h1>🌿 Green Campus</h1>
+    <p>Report Environmental Problems</p>
+</header>
+
+<nav>
+    <a href="student-dashboard.html">Dashboard</a>
+    <a href="complaint.html">Submit Complaint</a>
+    <a href="#" onclick="logout()">Logout</a>
+</nav>
+
+<main class="container">
+    <section class="card auth-card">
+        <h2>📝 Submit Your Complaint</h2>
+
+        <form id="complaintForm" onsubmit="submitComplaint(event)">
+
+            <label for="complaintCategory">Complaint Category</label>
+            <select id="complaintCategory" required>
+                <option value="">Select Category</option>
+                <option value="Garbage and Waste">Garbage and Waste</option>
+                <option value="Water Wastage">Water Wastage</option>
+                <option value="Electricity Wastage">Electricity Wastage</option>
+                <option value="Air Pollution">Air Pollution</option>
+                <option value="Water Pollution">Water Pollution</option>
+                <option value="Tree Cutting">Tree Cutting</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label for="complaintLocation">Location</label>
+            <input type="text" id="complaintLocation"
+                   placeholder="Enter complaint location" required>
+
+            <label for="complaintDescription">Description</label>
+            <textarea id="complaintDescription" rows="5"
+                      placeholder="Describe the environmental problem"
+                      required></textarea>
+
+            <button type="submit">Submit Complaint</button>
+        </form>
+
+        <p id="complaintMessage" aria-live="polite"></p>
+
+        <a href="student-dashboard.html">← Back to Dashboard</a>
+    </section>
+</main>
+
+<footer>Green Campus | Protect Our Environment 🌍</footer>
+
+</body>
+</html>
