@@ -262,3 +262,27 @@ footer {
     margin-bottom: 8px;
 }
 
+nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #174b2b;
+    padding: 15px;
+}
+
+nav a {
+    display: inline-block;
+    color: white;
+    text-decoration: none;
+    padding: 10px 14px;
+    font-size: 15px;
+    border-radius: 5px;
+}
+
+nav a:hover {
+    background: #4caf50;
+    color: white;
+}
+
