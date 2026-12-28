@@ -1,26 +1,19 @@
-
-/* =====================================
-   GREEN CAMPUS - MAIN JAVASCRIPT
-===================================== */
+/* GREEN CAMPUS - COMPLETE JAVASCRIPT */
 
 const USER_KEY = "greenCampusUsers";
 const REPORT_KEY = "greenCampusReports";
 const SESSION_KEY = "loggedInUser";
 
-// Demonstration administrator credentials
 const ADMIN_EMAIL = "admin@greencampus.com";
 const ADMIN_PASSWORD = "Admin@123";
 
-
-/* =====================================
-   STORAGE FUNCTIONS
-===================================== */
+// STORAGE
 
 function readStorage(key) {
     try {
         const data = JSON.parse(localStorage.getItem(key) || "[]");
         return Array.isArray(data) ? data : [];
-    } catch (error) {
+    } catch {
         return [];
     }
 }
@@ -44,22 +37,19 @@ function saveReports(reports) {
 function getCurrentUser() {
     try {
         return JSON.parse(localStorage.getItem(SESSION_KEY));
-    } catch (error) {
+    } catch {
         return null;
     }
 }
 
-function showMessage(element, message, color) {
+function showMessage(element, text, color) {
     if (element) {
-        element.textContent = message;
+        element.textContent = text;
         element.style.color = color;
     }
 }
 
-
-/* =====================================
-   STUDENT / STAFF REGISTRATION
-===================================== */
+// REGISTRATION
 
 function registerUser(event) {
     event.preventDefault();
@@ -67,142 +57,106 @@ function registerUser(event) {
     const name = document.getElementById("regName").value.trim();
     const email = document.getElementById("regEmail").value.trim().toLowerCase();
     const department = document.getElementById("regDepartment").value;
-    const role = document.getElementById("regRole").value;
     const password = document.getElementById("regPassword").value;
     const confirmPassword = document.getElementById("confirmPassword").value;
-
     const message = document.getElementById("registerMessage");
 
-    if (!name || !email || !department || !role || !password) {
-        showMessage(message, "Please fill in all fields.", "red");
+    if (!name || !email || !department || !password) {
+        showMessage(message, "Fill all fields.", "red");
         return;
     }
 
     if (password.length < 8) {
-        showMessage(message, "Password must contain at least 8 characters.", "red");
+        showMessage(message, "Password must be at least 8 characters.", "red");
         return;
     }
 
     if (password !== confirmPassword) {
-        showMessage(message, "Passwords do not match!", "red");
+        showMessage(message, "Passwords do not match.", "red");
         return;
     }
 
     const users = getUsers();
 
-    if (users.some(user => user.email === email)) {
-        showMessage(message, "This email is already registered!", "red");
+    if (users.some(u => u.email === email)) {
+        showMessage(message, "Email already registered.", "red");
         return;
     }
 
     users.push({
         id: "USER-" + Date.now(),
-        name: name,
-        email: email,
-        department: department,
-        role: role,
-        password: password
+        name,
+        email,
+        department,
+        role: "Student",
+        password
     });
 
     try {
         saveUsers(users);
-
-        showMessage(
-            message,
-            "Registration successful! Please login.",
-            "green"
-        );
-
+        showMessage(message, "Registration successful! Please login.", "green");
         document.getElementById("registerForm").reset();
-
-    } catch (error) {
+    } catch {
         showMessage(message, "Unable to save account.", "red");
     }
 }
 
-
-/* =====================================
-   USER LOGIN
-===================================== */
+// USER LOGIN
 
 function loginUser(event) {
     event.preventDefault();
 
     const email = document.getElementById("loginEmail").value.trim().toLowerCase();
     const password = document.getElementById("loginPassword").value;
-
     const message = document.getElementById("loginMessage");
 
-    const users = getUsers();
-
-    const user = users.find(
-        account =>
-            account.email === email &&
-            account.password === password &&
-            ["Student", "Staff"].includes(account.role)
+    const user = getUsers().find(u =>
+        u.email === email &&
+        u.password === password &&
+        ["Student", "Staff"].includes(u.role)
     );
 
     if (!user) {
-        showMessage(message, "Invalid email or password!", "red");
+        showMessage(message, "Invalid email or password.", "red");
         return;
     }
 
-    try {
-        localStorage.setItem(SESSION_KEY, JSON.stringify({
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            department: user.department,
-            role: user.role
-        }));
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        department: user.department,
+        role: user.role
+    }));
 
-        window.location.href = "student-dashboard.html";
-
-    } catch (error) {
-        showMessage(message, "Unable to start login session.", "red");
-    }
+    window.location.href = "student-dashboard.html";
 }
 
-
-/* =====================================
-   ADMIN LOGIN
-===================================== */
+// ADMIN LOGIN
 
 function adminLogin(event) {
     event.preventDefault();
 
     const email = document.getElementById("adminEmail").value.trim().toLowerCase();
     const password = document.getElementById("adminPassword").value;
-
     const message = document.getElementById("adminLoginMessage");
 
-    if (
-        email === ADMIN_EMAIL &&
-        password === ADMIN_PASSWORD
-    ) {
-        try {
-            localStorage.setItem(SESSION_KEY, JSON.stringify({
-                id: "ADMIN-001",
-                name: "Administrator",
-                email: ADMIN_EMAIL,
-                role: "Admin"
-            }));
-
-            window.location.href = "admin-dashboard.html";
-
-        } catch (error) {
-            showMessage(message, "Unable to start admin session.", "red");
-        }
-
-    } else {
-        showMessage(message, "Invalid administrator credentials!", "red");
+    if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
+        showMessage(message, "Invalid admin credentials.", "red");
+        return;
     }
+
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+        id: "ADMIN-001",
+        name: "Administrator",
+        email: ADMIN_EMAIL,
+        role: "Admin"
+    }));
+
+    window.location.href = "admin-dashboard.html";
 }
 
-
-/* =====================================
-   ACCESS CONTROL
-===================================== */
+// ACCESS CONTROL
 
 function requireUser() {
     const user = getCurrentUser();
@@ -235,102 +189,88 @@ function logout() {
     window.location.href = "index.html";
 }
 
-
-/* =====================================
-   SUBMIT COMPLAINT
-===================================== */
+// SUBMIT COMPLAINT
 
 function submitComplaint(event) {
     event.preventDefault();
 
     const user = requireUser();
-
     if (!user) return;
 
     const category = document.getElementById("complaintCategory").value;
     const location = document.getElementById("complaintLocation").value.trim();
     const description = document.getElementById("complaintDescription").value.trim();
-
     const message = document.getElementById("complaintMessage");
 
     if (!category || !location || !description) {
-        showMessage(message, "Please fill in all fields.", "red");
+        showMessage(message, "Fill all fields.", "red");
         return;
     }
 
     const reports = getReports();
 
-    const complaint = {
+    reports.push({
         id: "GC-" + Date.now(),
         userId: user.id,
         studentName: user.name,
         studentEmail: user.email,
         department: user.department || "",
-        category: category,
-        location: location,
-        description: description,
+        category,
+        location,
+        description,
+        assignedWorker: "Not Assigned",
         status: "Pending",
         date: new Date().toLocaleString()
-    };
+    });
 
     try {
-        reports.push(complaint);
         saveReports(reports);
-
-        showMessage(
-            message,
-            "Complaint submitted successfully! Thank you.",
-            "green"
-        );
-
+        showMessage(message, "Complaint submitted successfully!", "green");
         document.getElementById("complaintForm").reset();
-
-    } catch (error) {
+    } catch {
         showMessage(message, "Unable to save complaint.", "red");
     }
 }
 
+// HELPER: DISPLAY DETAILS SAFELY
 
-/* =====================================
-   STUDENT DASHBOARD
-===================================== */
+function addDetail(card, label, value) {
+    const p = document.createElement("p");
+    const strong = document.createElement("strong");
+
+    strong.textContent = label + ": ";
+    p.appendChild(strong);
+    p.appendChild(document.createTextNode(value || ""));
+    card.appendChild(p);
+}
+
+// STUDENT / USER DASHBOARD
 
 function loadStudentDashboard() {
     const user = requireUser();
-
     if (!user) return;
 
-    const reports = getReports().filter(
-        report => report.userId === user.id
-    );
+    const reports = getReports().filter(r => r.userId === user.id);
 
     document.getElementById("studentWelcome").textContent =
         "Welcome, " + user.name + "!";
 
     document.getElementById("studentDetails").textContent =
-        user.email + " | " + user.role +
-        (user.department ? " | " + user.department : "");
+        user.email + " | " + user.department;
 
-    document.getElementById("studentTotal").textContent =
-        reports.length;
-
+    document.getElementById("studentTotal").textContent = reports.length;
     document.getElementById("studentPending").textContent =
         reports.filter(r => r.status === "Pending").length;
-
     document.getElementById("studentProgress").textContent =
         reports.filter(r => r.status === "In Progress").length;
-
     document.getElementById("studentResolved").textContent =
         reports.filter(r => r.status === "Resolved").length;
 
     const list = document.getElementById("studentComplaintList");
-
     list.replaceChildren();
 
-    if (reports.length === 0) {
-        const p = document.createElement("p");
-        p.textContent = "You have not submitted any complaints yet.";
-        list.appendChild(p);
+    if (!reports.length) {
+        list.textContent = "No complaints submitted yet.";
         return;
     }
 
@@ -338,250 +278,71 @@ function loadStudentDashboard() {
         const card = document.createElement("div");
         card.className = "complaint-item";
 
-        const details = [
-            ["Complaint ID", report.id],
-            ["Category", report.category],
-            ["Location", report.location],
-            ["Description", report.description],
-            ["Date", report.date],
-            ["Status", report.status]
-        ];
-
-        details.forEach(([label, value]) => {
-            const p = document.createElement("p");
-            const strong = document.createElement("strong");
-
-            strong.textContent = label + ": ";
-            p.appendChild(strong);
-            p.appendChild(document.createTextNode(value || ""));
-
-            card.appendChild(p);
-        });
+        addDetail(card, "Complaint ID", report.id);
+        addDetail(card, "Category", report.category);
+        addDetail(card, "Location", report.location);
+        addDetail(card, "Description", report.description);
+        addDetail(card, "Assigned Team",
+            report.assignedWorker || "Not Assigned");
+        addDetail(card, "Status", report.status);
+        addDetail(card, "Date", report.date);
 
         list.appendChild(card);
     });
 }
 
-
-/* =====================================
-   ADMIN DASHBOARD
-===================================== */
+// ADMIN DASHBOARD
 
 function loadAdminDashboard() {
-    const admin = requireAdmin();
-
-    if (!admin) return;
+    if (!requireAdmin()) return;
 
     const reports = getReports();
+    const users = getUsers();
 
-    document.getElementById("adminTotal").textContent =
-        reports.length;
-
+    document.getElementById("adminTotal").textContent = reports.length;
     document.getElementById("adminPending").textContent =
         reports.filter(r => r.status === "Pending").length;
-
     document.getElementById("adminProgress").textContent =
         reports.filter(r => r.status === "In Progress").length;
-
     document.getElementById("adminResolved").textContent =
         reports.filter(r => r.status === "Resolved").length;
-
-    const users = getUsers();
 
     document.getElementById("userCount").textContent =
         "Total Registered Users: " + users.length;
 
     const userList = document.getElementById("registeredUserList");
-
     userList.replaceChildren();
 
-    if (users.length === 0) {
+    if (!users.length) {
         userList.textContent = "No registered users yet.";
-    } else {
-        users.forEach(user => {
-            const card = document.createElement("div");
-            card.className = "complaint-item";
-
-            const details = [
-                ["Name", user.name],
-                ["Email", user.email],
-                ["Department", user.department],
-                ["Role", user.role]
-            ];
-
-            details.forEach(([label, value]) => {
-                const p = document.createElement("p");
-                const strong = document.createElement("strong");
-
-                strong.textContent = label + ": ";
-                p.appendChild(strong);
-                p.appendChild(document.createTextNode(value || ""));
-
-                card.appendChild(p);
-            });
-
-            userList.appendChild(card);
-        });
     }
+
+    users.forEach(user => {
+        const card = document.createElement("div");
+        card.className = "complaint-item";
+
+        addDetail(card, "Name", user.name);
+        addDetail(card, "Email", user.email);
+        addDetail(card, "Department", user.department);
+
+        userList.appendChild(card);
+    });
 
     displayAdminComplaints(reports);
 }
 
-
-/* =====================================
-   ADMIN SEARCH AND FILTER
-===================================== */
+// ADMIN COMPLAINTS
 
 function displayAdminComplaints(reports) {
     const list = document.getElementById("adminComplaintList");
-
-    const searchInput = document.getElementById("searchComplaint");
-    const filterInput = document.getElementById("filterStatus");
-
-    const search = searchInput.value.trim().toLowerCase();
-    const status = filterInput.value;
-
-    const filtered = reports.filter(report => {
-        const matchesSearch = [
-            report.studentName,
-            report.studentEmail,
-            report.location,
-            report.category,
-            report.id
-        ].some(value =>
-            String(value || "").toLowerCase().includes(search)
-        );
-
-        const matchesStatus =
-            status === "All" || report.status === status;
-
-        return matchesSearch && matchesStatus;
-    });
+    const search = document.getElementById("searchComplaint")
+        .value.trim().toLowerCase();
+    const filter = document.getElementById("filterStatus").value;
 
     list.replaceChildren();
 
-    if (filtered.length === 0) {
-        list.textContent = "No matching complaints found.";
-        return;
-    }
-
-    filtered.slice().reverse().forEach(report => {
-        const card = document.createElement("div");
-        card.className = "complaint-item";
-
-        const details = [
-            ["Complaint ID", report.id],
-            ["Student Name", report.studentName],
-            ["Student Email", report.studentEmail],
-            ["Department", report.department],
-            ["Category", report.category],
-            ["Location", report.location],
-            ["Description", report.description],
-            ["Date", report.date],
-            ["Current Status", report.status]
-        ];
-
-        details.forEach(([label, value]) => {
-            const p = document.createElement("p");
-            const strong = document.createElement("strong");
-
-            strong.textContent = label + ": ";
-            p.appendChild(strong);
-            p.appendChild(document.createTextNode(value || ""));
-
-            card.appendChild(p);
-        });
-
-        const statusLabel = document.createElement("label");
-        statusLabel.textContent = "Update Complaint Status";
-
-        const select = document.createElement("select");
-
-        ["Pending", "In Progress", "Resolved"].forEach(value => {
-            const option = document.createElement("option");
-            option.value = value;
-            option.textContent = value;
-            option.selected = report.status === value;
-            select.appendChild(option);
-        });
-
-        select.addEventListener("change", function() {
-            updateComplaintStatus(report.id, this.value);
-        });
-
-        card.appendChild(statusLabel);
-        card.appendChild(select);
-
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete Complaint";
-
-        deleteButton.addEventListener("click", function() {
-            deleteComplaint(report.id);
-        });
-
-        card.appendChild(deleteButton);
-        list.appendChild(card);
-    });
-}
-
-
-/* =====================================
-   UPDATE COMPLAINT STATUS
-===================================== */
-
-function updateComplaintStatus(id, newStatus) {
-    if (!requireAdmin()) return;
-
-    const validStatuses = ["Pending", "In Progress", "Resolved"];
-
-    if (!validStatuses.includes(newStatus)) return;
-
-    const reports = getReports();
-
-    const updatedReports = reports.map(report => {
-        if (report.id === id) {
-            return {
-                ...report,
-                status: newStatus
-            };
-        }
-
-        return report;
-    });
-
-    try {
-        saveReports(updatedReports);
-        loadAdminDashboard();
-    } catch (error) {
-        alert("Unable to update complaint.");
-    }
-}
-
-
-/* =====================================
-   DELETE COMPLAINT
-===================================== */
-
-function deleteComplaint(id) {
-    if (!requireAdmin()) return;
-
-    const confirmed = confirm(
-        "Are you sure you want to delete this complaint?"
-    );
-
-    if (!confirmed) return;
-
-    const reports = getReports();
-
-    try {
-        saveReports(
-            reports.filter(report => report.id !== id)
-        );
-
-        loadAdminDashboard();
-
-    } catch (error) {
-        alert("Unable to delete complaint.");
-    }
-}
-
+    const filtered = reports.filter(r => {
+        const matchesSearch = [
+            r.studentName,
+            r.studentEmail,
+          
