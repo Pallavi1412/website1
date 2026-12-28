@@ -1,13 +1,6 @@
-/* GREEN CAMPUS - COMPLETE JAVASCRIPT */
-
 const USER_KEY = "greenCampusUsers";
 const REPORT_KEY = "greenCampusReports";
 const SESSION_KEY = "loggedInUser";
-
-const ADMIN_EMAIL = "admin@greencampus.com";
-const ADMIN_PASSWORD = "Admin@123";
-
-// STORAGE
 
 function readStorage(key) {
     try {
@@ -61,13 +54,8 @@ function registerUser(event) {
     const confirmPassword = document.getElementById("confirmPassword").value;
     const message = document.getElementById("registerMessage");
 
-    if (!name || !email || !department || !password) {
-        showMessage(message, "Fill all fields.", "red");
-        return;
-    }
-
-    if (password.length < 8) {
-        showMessage(message, "Password must be at least 8 characters.", "red");
+    if (!name || !email || !department || password.length < 8) {
+        showMessage(message, "Please complete all fields.", "red");
         return;
     }
 
@@ -94,7 +82,7 @@ function registerUser(event) {
 
     try {
         saveUsers(users);
-        showMessage(message, "Registration successful! Please login.", "green");
+        showMessage(message, "Registration successful!", "green");
         document.getElementById("registerForm").reset();
     } catch {
         showMessage(message, "Unable to save account.", "red");
@@ -108,16 +96,18 @@ function loginUser(event) {
 
     const email = document.getElementById("loginEmail").value.trim().toLowerCase();
     const password = document.getElementById("loginPassword").value;
-    const message = document.getElementById("loginMessage");
 
     const user = getUsers().find(u =>
         u.email === email &&
-        u.password === password &&
-        ["Student", "Staff"].includes(u.role)
+        u.password === password
     );
 
     if (!user) {
-        showMessage(message, "Invalid email or password.", "red");
+        showMessage(
+            document.getElementById("loginMessage"),
+            "Invalid login details.",
+            "red"
+        );
         return;
     }
 
@@ -132,31 +122,7 @@ function loginUser(event) {
     window.location.href = "student-dashboard.html";
 }
 
-// ADMIN LOGIN
-
-function adminLogin(event) {
-    event.preventDefault();
-
-    const email = document.getElementById("adminEmail").value.trim().toLowerCase();
-    const password = document.getElementById("adminPassword").value;
-    const message = document.getElementById("adminLoginMessage");
-
-    if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
-        showMessage(message, "Invalid admin credentials.", "red");
-        return;
-    }
-
-    localStorage.setItem(SESSION_KEY, JSON.stringify({
-        id: "ADMIN-001",
-        name: "Administrator",
-        email: ADMIN_EMAIL,
-        role: "Admin"
-    }));
-
-    window.location.href = "admin-dashboard.html";
-}
-
-// ACCESS CONTROL
+// ACCESS
 
 function requireUser() {
     const user = getCurrentUser();
@@ -189,7 +155,7 @@ function logout() {
     window.location.href = "index.html";
 }
 
-// SUBMIT COMPLAINT
+// COMPLAINT
 
 function submitComplaint(event) {
     event.preventDefault();
@@ -200,10 +166,13 @@ function submitComplaint(event) {
     const category = document.getElementById("complaintCategory").value;
     const location = document.getElementById("complaintLocation").value.trim();
     const description = document.getElementById("complaintDescription").value.trim();
-    const message = document.getElementById("complaintMessage");
 
     if (!category || !location || !description) {
-        showMessage(message, "Fill all fields.", "red");
+        showMessage(
+            document.getElementById("complaintMessage"),
+            "Fill all fields.",
+            "red"
+        );
         return;
     }
 
@@ -214,25 +183,34 @@ function submitComplaint(event) {
         userId: user.id,
         studentName: user.name,
         studentEmail: user.email,
-        department: user.department || "",
+        department: user.department,
         category,
         location,
         description,
         assignedWorker: "Not Assigned",
+        completionPhoto: "",
         status: "Pending",
         date: new Date().toLocaleString()
     });
 
     try {
         saveReports(reports);
-        showMessage(message, "Complaint submitted successfully!", "green");
+        showMessage(
+            document.getElementById("complaintMessage"),
+            "Complaint submitted successfully!",
+            "green"
+        );
         document.getElementById("complaintForm").reset();
     } catch {
-        showMessage(message, "Unable to save complaint.", "red");
+        showMessage(
+            document.getElementById("complaintMessage"),
+            "Unable to save complaint.",
+            "red"
+        );
     }
 }
 
-// HELPER: DISPLAY DETAILS SAFELY
+// DISPLAY HELPER
 
 function addDetail(card, label, value) {
     const p = document.createElement("p");
@@ -244,7 +222,7 @@ function addDetail(card, label, value) {
     card.appendChild(p);
 }
 
-// STUDENT / USER DASHBOARD
+// STUDENT DASHBOARD
 
 function loadStudentDashboard() {
     const user = requireUser();
@@ -270,22 +248,29 @@ function loadStudentDashboard() {
     list.replaceChildren();
 
     if (!reports.length) {
-        list.textContent = "No complaints submitted yet.";
+        list.textContent = "No complaints yet.";
         return;
     }
 
-    reports.slice().reverse().forEach(report => {
+    reports.slice().reverse().forEach(r => {
         const card = document.createElement("div");
         card.className = "complaint-item";
 
-        addDetail(card, "Complaint ID", report.id);
-        addDetail(card, "Category", report.category);
-        addDetail(card, "Location", report.location);
-        addDetail(card, "Description", report.description);
-        addDetail(card, "Assigned Team",
-            report.assignedWorker || "Not Assigned");
-        addDetail(card, "Status", report.status);
-        addDetail(card, "Date", report.date);
+        addDetail(card, "Complaint ID", r.id);
+        addDetail(card, "Category", r.category);
+        addDetail(card, "Location", r.location);
+        addDetail(card, "Description", r.description);
+        addDetail(card, "Assigned Team", r.assignedWorker || "Not Assigned");
+        addDetail(card, "Status", r.status);
+
+        if (r.status === "Resolved" && r.completionPhoto) {
+            const img = document.createElement("img");
+            img.src = r.completionPhoto;
+            img.alt = "Resolved complaint photo";
+            img.style.maxWidth = "300px";
+            img.style.width = "100%";
+            card.appendChild(img);
+        }
 
         list.appendChild(card);
     });
@@ -303,7 +288,9 @@ function loadAdminDashboard() {
     document.getElementById("adminPending").textContent =
         reports.filter(r => r.status === "Pending").length;
     document.getElementById("adminProgress").textContent =
-        reports.filter(r => r.status === "In Progress").length;
+        reports.filter(r =>
+            ["In Progress", "Work Completed"].includes(r.status)
+        ).length;
     document.getElementById("adminResolved").textContent =
         reports.filter(r => r.status === "Resolved").length;
 
@@ -313,30 +300,22 @@ function loadAdminDashboard() {
     const userList = document.getElementById("registeredUserList");
     userList.replaceChildren();
 
-    if (!users.length) {
-        userList.textContent = "No registered users yet.";
-    }
-
     users.forEach(user => {
         const card = document.createElement("div");
         card.className = "complaint-item";
-
         addDetail(card, "Name", user.name);
         addDetail(card, "Email", user.email);
         addDetail(card, "Department", user.department);
-
         userList.appendChild(card);
     });
 
     displayAdminComplaints(reports);
 }
 
-// ADMIN COMPLAINTS
-
 function displayAdminComplaints(reports) {
     const list = document.getElementById("adminComplaintList");
     const search = document.getElementById("searchComplaint")
-        .value.trim().toLowerCase();
+        .value.toLowerCase().trim();
     const filter = document.getElementById("filterStatus").value;
 
     list.replaceChildren();
@@ -346,8 +325,7 @@ function displayAdminComplaints(reports) {
             r.studentName,
             r.studentEmail,
             r.location,
-            r.category,
-            r.id
+            r.category
         ].some(v => String(v || "").toLowerCase().includes(search));
 
         return matchesSearch &&
@@ -355,28 +333,27 @@ function displayAdminComplaints(reports) {
     });
 
     if (!filtered.length) {
-        list.textContent = "No matching complaints found.";
+        list.textContent = "No matching complaints.";
         return;
     }
 
-    filtered.slice().reverse().forEach(report => {
+    filtered.slice().reverse().forEach(r => {
         const card = document.createElement("div");
         card.className = "complaint-item";
 
-        addDetail(card, "Complaint ID", report.id);
-        addDetail(card, "User", report.studentName);
-        addDetail(card, "Email", report.studentEmail);
-        addDetail(card, "Category", report.category);
-        addDetail(card, "Location", report.location);
-        addDetail(card, "Description", report.description);
-        addDetail(card, "Date", report.date);
+        addDetail(card, "Complaint ID", r.id);
+        addDetail(card, "User", r.studentName);
+        addDetail(card, "Category", r.category);
+        addDetail(card, "Location", r.location);
+        addDetail(card, "Description", r.description);
+        addDetail(card, "Status", r.status);
 
         // ASSIGN WORKER
 
-        const workerLabel = document.createElement("label");
-        workerLabel.textContent = "Assign Maintenance Team";
+        const label = document.createElement("label");
+        label.textContent = "Assign Maintenance Team";
 
-        const workerSelect = document.createElement("select");
+        const select = document.createElement("select");
 
         [
             "Not Assigned",
@@ -390,50 +367,65 @@ function displayAdminComplaints(reports) {
             option.value = worker;
             option.textContent = worker;
             option.selected =
-                (report.assignedWorker || "Not Assigned") === worker;
-            workerSelect.appendChild(option);
+                (r.assignedWorker || "Not Assigned") === worker;
+            select.appendChild(option);
         });
 
-        workerSelect.addEventListener("change", function () {
-            updateComplaintField(
-                report.id,
-                "assignedWorker",
-                this.value
-            );
+        select.addEventListener("change", () => {
+            updateComplaint(r.id, {
+                assignedWorker: select.value
+            });
         });
 
-        card.appendChild(workerLabel);
-        card.appendChild(workerSelect);
+        card.appendChild(label);
+        card.appendChild(select);
 
-        // STATUS UPDATE
+        // COMPLETION PHOTO
 
-        const statusLabel = document.createElement("label");
-        statusLabel.textContent = "Update Status";
+        if (r.completionPhoto) {
+            const photoLabel = document.createElement("h3");
+            photoLabel.textContent = "📸 Completed Work Photo";
 
-        const statusSelect = document.createElement("select");
+            const img = document.createElement("img");
+            img.src = r.completionPhoto;
+            img.alt = "Completed maintenance work";
+            img.style.width = "100%";
+            img.style.maxWidth = "350px";
+            img.style.borderRadius = "10px";
 
-        ["Pending", "In Progress", "Resolved"].forEach(status => {
-            const option = document.createElement("option");
-            option.value = status;
-            option.textContent = status;
-            option.selected = report.status === status;
-            statusSelect.appendChild(option);
-        });
+            card.appendChild(photoLabel);
+            card.appendChild(img);
+        }
 
-        statusSelect.addEventListener("change", function () {
-            updateComplaintStatus(report.id, this.value);
-        });
+        // ADMIN VERIFICATION
 
-        card.appendChild(statusLabel);
-        card.appendChild(statusSelect);
+        if (r.status === "Work Completed") {
+            const approve = document.createElement("button");
+            approve.textContent = "✅ Approve Resolution";
 
-        // DELETE BUTTON
+            approve.addEventListener("click", () => {
+                updateComplaint(r.id, { status: "Resolved" });
+            });
+
+            const reject = document.createElement("button");
+            reject.textContent = "🔄 Reassign Work";
+
+            reject.addEventListener("click", () => {
+                updateComplaint(r.id, {
+                    status: "In Progress",
+                    completionPhoto: ""
+                });
+            });
+
+            card.appendChild(approve);
+            card.appendChild(reject);
+        }
 
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "Delete Complaint";
 
-        deleteButton.addEventListener("click", function () {
-            deleteComplaint(report.id);
+        deleteButton.addEventListener("click", () => {
+            deleteComplaint(r.id);
         });
 
         card.appendChild(deleteButton);
@@ -441,66 +433,28 @@ function displayAdminComplaints(reports) {
     });
 }
 
-// UPDATE COMPLAINT
-
-function updateComplaintField(id, field, value) {
+function updateComplaint(id, changes) {
     if (!requireAdmin()) return;
 
-    if (field !== "assignedWorker") return;
-
-    const allowedWorkers = [
-        "Not Assigned",
-        "Plumber",
-        "Electrician",
-        "Cleaning Team",
-        "Gardening Team",
-        "Maintenance Team"
-    ];
-
-    if (!allowedWorkers.includes(value)) return;
-
     const reports = getReports().map(r =>
-        r.id === id ? { ...r, [field]: value } : r
+        r.id === id ? { ...r, ...changes } : r
     );
 
     try {
         saveReports(reports);
         loadAdminDashboard();
     } catch {
-        alert("Unable to save assignment.");
+        alert("Unable to update complaint.");
     }
 }
-
-function updateComplaintStatus(id, status) {
-    if (!requireAdmin()) return;
-
-    if (!["Pending", "In Progress", "Resolved"].includes(status)) {
-        return;
-    }
-
-    const reports = getReports().map(r =>
-        r.id === id ? { ...r, status } : r
-    );
-
-    try {
-        saveReports(reports);
-        loadAdminDashboard();
-    } catch {
-        alert("Unable to update status.");
-    }
-}
-
-// DELETE COMPLAINT
 
 function deleteComplaint(id) {
     if (!requireAdmin()) return;
 
     if (!confirm("Delete this complaint?")) return;
 
-    const reports = getReports().filter(r => r.id !== id);
-
     try {
-        saveReports(reports);
+        saveReports(getReports().filter(r => r.id !== id));
         loadAdminDashboard();
     } catch {
         alert("Unable to delete complaint.");
