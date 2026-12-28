@@ -1,1 +1,60 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard | Green Campus</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body onload="loadReports()">
+
+<header>
+<h1>📊 Green Campus Dashboard</h1>
+<p>Environmental Issue Monitoring</p>
+</header>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="about.html">About</a>
+<a href="air.html">Air</a>
+<a href="water.html">Water</a>
+<a href="waste.html">Waste</a>
+<a href="report.html">Report Issue</a>
+<a href="dashboard.html">Dashboard</a>
+</nav>
+
+<div class="container">
+
+<h2>Campus Report Overview</h2>
+<br>
+
+<div class="grid">
+<div class="card">
+<h3>Total Reports</h3>
+<p class="stat" id="total">0</p>
+</div>
+
+<div class="card">
+<h3>Pending Reports</h3>
+<p class="stat" id="pending">0</p>
+</div>
+</div>
+
+<br>
+<h2>Submitted Issues</h2>
+<br>
+
+<div id="reportList"></div>
+
+</div>
+
+<footer>
+Green Campus | Together We Can Make a Difference 🌍
+</footer>
+
+</body>
+</html>
+
