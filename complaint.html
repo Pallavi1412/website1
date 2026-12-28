@@ -1,14 +1,13 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Submit Complaint | Green Campus</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submit Complaint | Green Campus</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
 </head>
+
 <body onload="checkUserAccess()">
 
 <header>
@@ -19,46 +18,72 @@
 <nav>
     <a href="student-dashboard.html">Dashboard</a>
     <a href="complaint.html">Submit Complaint</a>
-    <a href="#" onclick="logout()">Logout</a>
+    <a href="#" onclick="logout(); return false;">Logout</a>
 </nav>
 
 <main class="container">
-    <section class="card auth-card">
-        <h2>📝 Submit Your Complaint</h2>
 
-        <form id="complaintForm" onsubmit="submitComplaint(event)">
+<section class="card auth-card">
 
-            <label for="complaintCategory">Complaint Category</label>
-            <select id="complaintCategory" required>
-                <option value="">Select Category</option>
-                <option value="Garbage and Waste">Garbage and Waste</option>
-                <option value="Water Wastage">Water Wastage</option>
-                <option value="Electricity Wastage">Electricity Wastage</option>
-                <option value="Air Pollution">Air Pollution</option>
-                <option value="Water Pollution">Water Pollution</option>
-                <option value="Tree Cutting">Tree Cutting</option>
-                <option value="Other">Other</option>
-            </select>
+    <h2>📝 Submit Environmental Complaint</h2>
 
-            <label for="complaintLocation">Location</label>
-            <input type="text" id="complaintLocation"
-                   placeholder="Enter complaint location" required>
+    <p>Report a problem and upload a photo as evidence.</p>
 
-            <label for="complaintDescription">Description</label>
-            <textarea id="complaintDescription" rows="5"
-                      placeholder="Describe the environmental problem"
-                      required></textarea>
+    <form id="complaintForm" onsubmit="submitComplaint(event)">
 
-            <button type="submit">Submit Complaint</button>
-        </form>
+        <label for="complaintCategory">Complaint Category</label>
 
-        <p id="complaintMessage" aria-live="polite"></p>
+        <select id="complaintCategory" required>
+            <option value="">Select Category</option>
+            <option value="Garbage and Waste">Garbage and Waste</option>
+            <option value="Water Wastage">Water Wastage</option>
+            <option value="Electricity Wastage">Electricity Wastage</option>
+            <option value="Air Pollution">Air Pollution</option>
+            <option value="Water Pollution">Water Pollution</option>
+            <option value="Tree Cutting">Tree Cutting</option>
+            <option value="Other">Other</option>
+        </select>
 
-        <a href="student-dashboard.html">← Back to Dashboard</a>
-    </section>
+        <label for="complaintLocation">Location</label>
+        <input type="text" id="complaintLocation"
+               placeholder="Example: Block A, First Floor"
+               required>
+
+        <label for="complaintDescription">Problem Description</label>
+        <textarea id="complaintDescription"
+                  rows="5"
+                  placeholder="Describe the environmental issue"
+                  required></textarea>
+
+        <label for="complaintPhoto">📸 Upload Problem Photo</label>
+        <input type="file"
+               id="complaintPhoto"
+               accept="image/*"
+               required>
+
+        <p style="font-size:13px;color:#666;">
+            Upload an image smaller than 500 KB.
+        </p>
+
+        <button type="submit">Submit Complaint</button>
+
+    </form>
+
+    <p id="complaintMessage" aria-live="polite"></p>
+
+    <p>
+        <a href="student-dashboard.html">
+            ← Back to Dashboard
+        </a>
+    </p>
+
+</section>
+
 </main>
 
-<footer>Green Campus | Protect Our Environment 🌍</footer>
+<footer>
+    Green Campus | Protect Our Environment 🌍
+</footer>
 
 </body>
 </html>
