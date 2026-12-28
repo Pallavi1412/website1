@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Worker Registration | Green Campus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<h1>🌿 Green Campus</h1>
+<p>Maintenance Worker Registration</p>
+</header>
+
+<nav>
+<a href="home.html">Home</a>
+<a href="worker-login.html">Worker Login</a>
+</nav>
+
+<main class="container">
+<section class="card auth-card">
+
+<h2>👷 Worker Registration</h2>
+
+<form id="workerRegisterForm">
+
+<label for="workerName">Full Name</label>
+<input type="text" id="workerName" required>
+
+<label for="workerEmail">Email</label>
+<input type="email" id="workerEmail" required>
+
+<label for="workerRole">Maintenance Team</label>
+<select id="workerRole" required>
+<option value="">Select Team</option>
+<option value="Plumber">Plumber</option>
+<option value="Electrician">Electrician</option>
+<option value="Cleaning Team">Cleaning Team</option>
+<option value="Gardening Team">Gardening Team</option>
+<option value="Maintenance Team">Maintenance Team</option>
+</select>
+
+<label for="workerPassword">Password</label>
+<input type="password" id="workerPassword" minlength="8" required>
+
+<label for="workerConfirm">Confirm Password</label>
+<input type="password" id="workerConfirm" required>
+
+<button type="submit">Register Worker</button>
+</form>
+
+<p id="workerRegisterMessage" aria-live="polite"></p>
+
+<p>Already registered?
+<a href="worker-login.html">Login Here</a></p>
+
+</section>
+</main>
+
+<footer>Green Campus | Maintenance Team 🌍</footer>
+
+<script>
+document.getElementById("workerRegisterForm")
+.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("workerName").value.trim();
+    const email = document.getElementById("workerEmail").value.trim().toLowerCase();
+    const team = document.getElementById("workerRole").value;
+    const password = document.getElementById("workerPassword").value;
+    const confirm = document.getElementById("workerConfirm").value;
+    const message = document.getElementById("workerRegisterMessage");
+
+    if (!name || !email || !team || password.length < 8) {
+        message.textContent = "Complete all fields correctly.";
+        return;
+    }
+
+    if (password !== confirm) {
+        message.textContent = "Passwords do not match.";
+        return;
+    }
+
+    let workers = [];
+
+    try {
+        workers = JSON.parse(
+            localStorage.getItem("greenCampusWorkers") || "[]"
+        );
+        if (!Array.isArray(workers)) workers = [];
+    } catch {
+        workers = [];
+    }
+
+    if (workers.some(w => w.email === email)) {
+        message.textContent = "Email already registered.";
+        return;
+    }
+
+    workers.push({
+        id: "WORKER-" + Date.now(),
+        name,
+        email,
+        team,
+        password
+    });
+
+    try {
+        localStorage.setItem(
+            "greenCampusWorkers",
+            JSON.stringify(workers)
+        );
+
+        message.textContent = "Worker registered successfully!";
+        message.style.color = "green";
+        this.reset();
+    } catch {
+        message.textContent = "Unable to save worker.";
+    }
+});
+</script>
+
+</body>
+</html>
