@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Green Campus</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+<header>
+    <h1>🌿 Green Campus</h1>
+    <p>Create Your Account</p>
+</header>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="login.html">Login</a>
+    <a href="register.html">Register</a>
+</nav>
+
+<div class="container">
+    <div class="card auth-card">
+        <h2>📝 Student Registration</h2>
+
+        <form onsubmit="registerUser(event)">
+            <label for="regName">Full Name</label>
+            <input type="text" id="regName" required placeholder="Enter your name">
+
+            <label for="regEmail">Email Address</label>
+            <input type="email" id="regEmail" required placeholder="Enter your email">
+
+            <label for="regRole">Account Type</label>
+            <select id="regRole" required>
+                <option value="">Select account type</option>
+                <option value="Student">Student</option>
+                <option value="Staff">Staff</option>
+            </select>
+
+            <label for="regPassword">Password</label>
+            <input type="password" id="regPassword" required minlength="8"
+                   placeholder="At least 8 characters">
+
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" required
+                   placeholder="Confirm your password">
+
+            <button type="submit">Register</button>
+        </form>
+
+        <p id="registerMessage" aria-live="polite"></p>
+
+        <p>Already have an account?
+            <a href="login.html">Login here</a>
+        </p>
+    </div>
+</div>
+
+<footer>Green Campus | Join the Green Movement 🌍</footer>
+
+</body>
+</html>
