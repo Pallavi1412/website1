@@ -2,13 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
 
 <title>Admin Dashboard | Green Campus</title>
 
 <link rel="stylesheet" href="style.css">
+
 <script src="script.js" defer></script>
 <script src="notifications.js" defer></script>
+
 </head>
 
 <body>
@@ -22,7 +25,7 @@
     <a href="home.html">Home</a>
     <a href="admin-dashboard.html">Dashboard</a>
     <a href="worker-dashboard.html">Worker Tasks</a>
-    <a href="#" onclick="logout(); return false;">Logout</a>
+    <a href="#" id="logoutBtn">Logout</a>
 </nav>
 
 <main class="container">
@@ -30,7 +33,7 @@
 <section class="card">
     <h2>🛡️ Welcome Administrator</h2>
     <p>
-        Manage environmental complaints, assign maintenance teams,
+        Manage complaints, assign maintenance teams
         and verify completed work.
     </p>
 </section>
@@ -64,13 +67,15 @@
     <h2>📋 Environmental Complaints</h2>
 
     <label for="searchComplaint">Search Complaints</label>
+
     <input
         type="text"
         id="searchComplaint"
-        placeholder="Search by name, location or category"
+        placeholder="Search complaints..."
     >
 
-    <label for="filterStatus">Filter by Status</label>
+    <label for="filterStatus">Filter Status</label>
+
     <select id="filterStatus">
         <option value="All">All Status</option>
         <option value="Pending">Pending</option>
@@ -84,9 +89,15 @@
 </section>
 
 <section class="card">
+
     <h2>👥 Registered Users</h2>
-    <p id="userCount">Total Registered Users: 0</p>
+
+    <p id="userCount">
+        Total Registered Users: 0
+    </p>
+
     <div id="registeredUserList"></div>
+
 </section>
 
 </main>
@@ -96,21 +107,159 @@
 </footer>
 
 <script>
-window.addEventListener("load", function () {
+document.addEventListener("DOMContentLoaded", function () {
+
+    const REPORT_KEY = "greenCampusReports";
+
+    function sendNotification(role, text, recipient = "") {
+        if (typeof addNotification === "function") {
+            addNotification(role, text, recipient);
+        }
+    }
+
+    // Connect notifications to complaint updates
+
+    if (typeof updateComplaint === "function") {
+
+        const originalUpdate = updateComplaint;
+
+        updateComplaint = function (id, changes) {
+
+            let reports = [];
+
+            try {
+                reports = JSON.parse(
+                    localStorage.getItem(REPORT_KEY) || "[]"
+                );
+            } catch {
+                return;
+            }
+
+            const report = reports.find(r => r.id === id);
+
+            if (!report) return;
+
+            const oldTeam = report.assignedWorker;
+            const oldStatus = report.status;
+
+            originalUpdate(id, changes);
+
+            let updatedReports = [];
+
+            try {
+                updatedReports = JSON.parse(
+                    localStorage.getItem(REPORT_KEY) || "[]"
+                );
+            } catch {
+                return;
+            }
+
+            const updated = updatedReports.find(
+                r => r.id === id
+            );
+
+            if (!updated) return;
+
+            // Worker assignment
+
+            if (
+                changes.assignedWorker &&
+                changes.assignedWorker !== "Not Assigned" &&
+                changes.assignedWorker !== oldTeam &&
+                updated.assignedWorker === changes.assignedWorker
+            ) {
+
+                sendNotification(
+                    "Worker",
+                    "New complaint " + id +
+                    " assigned to your team.",
+                    changes.assignedWorker
+                );
+
+                sendNotification(
+                    "User",
+                    "Your complaint " + id +
+                    " was assigned to " +
+                    changes.assignedWorker,
+                    report.userId
+                );
+            }
+
+            // Resolution approved
+
+            if (
+                changes.status === "Resolved" &&
+                oldStatus === "Work Completed" &&
+                updated.status === "Resolved"
+            ) {
+
+                sendNotification(
+                    "User",
+                    "Your complaint " + id +
+                    " has been resolved!",
+                    report.userId
+                );
+
+                sendNotification(
+                    "Worker",
+                    "Your work for complaint " + id +
+                    " was approved.",
+                    report.assignedWorker
+                );
+            }
+
+            // Rework requested
+
+            if (
+                changes.status === "In Progress" &&
+                oldStatus === "Work Completed" &&
+                updated.status === "In Progress"
+            ) {
+
+                sendNotification(
+                    "Worker",
+                    "Complaint " + id +
+                    " requires additional work.",
+                    report.assignedWorker
+                );
+            }
+        };
+    }
+
+    // Search complaints
+
+    document.getElementById("searchComplaint")
+        .addEventListener("input", function () {
+            if (typeof loadAdminDashboard === "function") {
+                loadAdminDashboard();
+            }
+        });
+
+    // Filter complaints
+
+    document.getElementById("filterStatus")
+        .addEventListener("change", function () {
+            if (typeof loadAdminDashboard === "function") {
+                loadAdminDashboard();
+            }
+        });
+
+    // Logout
+
+    document.getElementById("logoutBtn")
+        .addEventListener("click", function (event) {
+            event.preventDefault();
+
+            localStorage.removeItem("loggedInUser");
+
+            window.location.href = "admin-login.html";
+        });
+
+    // Load dashboard
 
     if (typeof loadAdminDashboard === "function") {
         loadAdminDashboard();
     }
-
-    document.getElementById("searchComplaint")
-        .addEventListener("input", function () {
-            loadAdminDashboard();
-        });
-
-    document.getElementById("filterStatus")
-        .addEventListener("change", function () {
-            loadAdminDashboard();
-        });
 
 });
 </script>
