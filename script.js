@@ -214,3 +214,35 @@ function startVoice() {
 
     recognition.start();
 }
+
+function registerUser(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const password = document.getElementById("regPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    const message = document.getElementById("registerMessage");
+
+    if (password !== confirmPassword) {
+        message.textContent = "Passwords do not match!";
+        message.style.color = "red";
+        return;
+    }
+
+    message.textContent =
+        "Registration form completed! Connect an authentication service to create your account.";
+    message.style.color = "green";
+}
+
+function loginUser(event) {
+    event.preventDefault();
+
+    const message = document.getElementById("loginMessage");
+
+    message.textContent =
+        "Login form submitted! Connect an authentication service to verify your account.";
+
+    message.style.color = "#218838";
+}
+
