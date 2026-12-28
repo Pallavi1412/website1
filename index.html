@@ -1,157 +1,74 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Green Campus</title>
-
+    <title>Green Campus - Home</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
+            margin: 0;
             font-family: Arial, sans-serif;
             background: #f1f8e9;
-            color: #333;
+            text-align: center;
         }
-
         header {
             background: #1b5e20;
             color: white;
-            text-align: center;
-            padding: 40px 20px;
+            padding: 40px;
         }
-
-        header h1 {
-            font-size: 38px;
-            margin-bottom: 10px;
-        }
-
         nav {
             background: #2e7d32;
-            padding: 16px;
-            text-align: center;
+            padding: 18px;
         }
-
         nav a {
             color: white;
             text-decoration: none;
-            display: inline-block;
-            padding: 10px 14px;
+            margin: 12px;
             font-weight: bold;
         }
-
         nav a:hover {
-            background: #1b5e20;
-            border-radius: 5px;
+            color: yellow;
         }
-
-        .hero {
-            text-align: center;
-            padding: 65px 20px;
-            background: #dcedc8;
+        .welcome {
+            padding: 70px 20px;
         }
-
-        .hero h2 {
+        .welcome h2 {
             color: #1b5e20;
-            font-size: 30px;
-            margin-bottom: 15px;
+            font-size: 32px;
         }
-
-        .hero p {
-            font-size: 18px;
-            line-height: 1.7;
-            max-width: 800px;
+        .welcome p {
+            line-height: 1.8;
+            max-width: 750px;
             margin: auto;
         }
-
-        .container {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 20px;
-        }
-
-        .container h2 {
-            text-align: center;
-            color: #1b5e20;
-            margin-bottom: 25px;
-        }
-
-        .cards {
-            display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(230px, 1fr));
-            gap: 20px;
-        }
-
         .card {
             background: white;
+            margin: 25px auto;
             padding: 25px;
+            max-width: 650px;
             border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
         }
-
-        .card h3 {
-            color: #2e7d32;
-            margin-bottom: 12px;
-        }
-
-        .card p {
-            line-height: 1.6;
-            margin-bottom: 18px;
-        }
-
         .card a {
             display: inline-block;
             background: #2e7d32;
             color: white;
-            padding: 11px 18px;
+            padding: 12px 20px;
             text-decoration: none;
             border-radius: 6px;
         }
-
-        .card a:hover {
-            background: #1b5e20;
-        }
-
-        .about {
-            background: white;
-            padding: 30px;
-            margin-top: 30px;
-            border-radius: 10px;
-            line-height: 1.8;
-        }
-
         footer {
             background: #1b5e20;
             color: white;
-            text-align: center;
-            padding: 22px;
-            margin-top: 30px;
-        }
-
-        @media(max-width: 600px) {
-            header h1 {
-                font-size: 28px;
-            }
-
-            nav a {
-                padding: 9px;
-            }
+            padding: 20px;
         }
     </style>
 </head>
-
 <body>
 
 <header>
     <h1>🌱 Green Campus</h1>
-    <p>Creating a Clean, Green and Sustainable Campus</p>
+    <p>Save Nature, Save Future</p>
 </header>
 
 <nav>
@@ -160,96 +77,31 @@
     <a href="water.html">Water</a>
     <a href="waste.html">Waste</a>
     <a href="electricity.html">Electricity</a>
-    <a href="report.html">Report Issues</a>
+    <a href="report.html">Report</a>
 </nav>
 
-<section class="hero">
+<div class="welcome">
     <h2>Welcome to Green Campus</h2>
-
     <p>
         Welcome to our Green Campus initiative!
-        Our goal is to create a clean, healthy and
-        eco-friendly environment. Explore our website
+        Our aim is to create a clean, healthy and
+        sustainable environment. Explore our pages
         to learn about air quality, water conservation,
         waste management and electricity saving.
-        Together, let's protect our planet.
+        Together, let's make our campus greener.
     </p>
-</section>
 
-<div class="container">
-
-    <h2>Our Green Campus Services</h2>
-
-    <div class="cards">
-
-        <div class="card">
-            <h3>🌬️ Air Management</h3>
-            <p>
-                Learn about air pollution, its effects
-                and ways to maintain clean air.
-            </p>
-            <a href="air.html">Explore Air</a>
-        </div>
-
-        <div class="card">
-            <h3>💧 Water Management</h3>
-            <p>
-                Discover water conservation methods
-                and the importance of saving water.
-            </p>
-            <a href="water.html">Explore Water</a>
-        </div>
-
-        <div class="card">
-            <h3>♻️ Waste Management</h3>
-            <p>
-                Learn about waste segregation,
-                recycling and proper waste disposal.
-            </p>
-            <a href="waste.html">Explore Waste</a>
-        </div>
-
-        <div class="card">
-            <h3>⚡ Electricity Management</h3>
-            <p>
-                Understand energy conservation
-                and discover electricity-saving tips.
-            </p>
-            <a href="electricity.html">Explore Electricity</a>
-        </div>
-
-        <div class="card">
-            <h3>📝 Report Issues</h3>
-            <p>
-                Report environmental problems
-                and help improve our campus.
-            </p>
-            <a href="report.html">Report Now</a>
-        </div>
-
+    <div class="card">
+        <h2>🌍 Protect Our Environment</h2>
+        <p>Small steps today create a better tomorrow.</p>
+        <a href="air.html">Explore Our Project</a>
     </div>
-
-    <div class="about">
-        <h2>About Our Project</h2>
-
-        <p>
-            Green Campus is an environmental awareness
-            project designed to encourage sustainable
-            practices in educational institutions.
-
-            It focuses on reducing pollution, conserving
-            water, managing waste and saving electricity.
-
-            Every small step towards sustainability
-            makes our campus greener and healthier.
-        </p>
-    </div>
-
 </div>
 
 <footer>
-    <p>© 2026 Green Campus | Save Nature, Save Future 🌍</p>
+    <p>© 2026 Green Campus</p>
 </footer>
 
 </body>
 </html>
+```
