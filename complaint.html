@@ -1,14 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Submit Complaint | Green Campus</title>
-<link rel="stylesheet" href="style.css">
-<script src="script.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Submit Complaint | Green Campus</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
+    <script src="notifications.js" defer></script>
 </head>
 
-<body onload="checkUserAccess()">
+<body>
 
 <header>
     <h1>🌿 Green Campus</h1>
@@ -16,74 +21,150 @@
 </header>
 
 <nav>
+    <a href="home.html">Home</a>
     <a href="student-dashboard.html">Dashboard</a>
     <a href="complaint.html">Submit Complaint</a>
-    <a href="#" onclick="logout(); return false;">Logout</a>
+    <a href="#" id="logoutBtn">Logout</a>
 </nav>
 
 <main class="container">
 
-<section class="card auth-card">
+    <section class="card auth-card">
 
-    <h2>📝 Submit Environmental Complaint</h2>
+        <h2>📝 Submit Environmental Complaint</h2>
 
-    <p>Report a problem and upload a photo as evidence.</p>
-
-    <form id="complaintForm" onsubmit="submitComplaint(event)">
-
-        <label for="complaintCategory">Complaint Category</label>
-
-        <select id="complaintCategory" required>
-            <option value="">Select Category</option>
-            <option value="Garbage and Waste">Garbage and Waste</option>
-            <option value="Water Wastage">Water Wastage</option>
-            <option value="Electricity Wastage">Electricity Wastage</option>
-            <option value="Air Pollution">Air Pollution</option>
-            <option value="Water Pollution">Water Pollution</option>
-            <option value="Tree Cutting">Tree Cutting</option>
-            <option value="Other">Other</option>
-        </select>
-
-        <label for="complaintLocation">Location</label>
-        <input type="text" id="complaintLocation"
-               placeholder="Example: Block A, First Floor"
-               required>
-
-        <label for="complaintDescription">Problem Description</label>
-        <textarea id="complaintDescription"
-                  rows="5"
-                  placeholder="Describe the environmental issue"
-                  required></textarea>
-
-        <label for="complaintPhoto">📸 Upload Problem Photo</label>
-        <input type="file"
-               id="complaintPhoto"
-               accept="image/*"
-               required>
-
-        <p style="font-size:13px;color:#666;">
-            Upload an image smaller than 500 KB.
+        <p>
+            Found an environmental problem on campus?
+            Report it with a photo.
         </p>
 
-        <button type="submit">Submit Complaint</button>
+        <form id="complaintForm">
 
-    </form>
+            <label for="complaintCategory">
+                Complaint Category
+            </label>
 
-    <p id="complaintMessage" aria-live="polite"></p>
+            <select id="complaintCategory" required>
+                <option value="">Select Category</option>
+                <option value="Garbage and Waste">
+                    Garbage and Waste
+                </option>
+                <option value="Water Wastage">
+                    Water Wastage
+                </option>
+                <option value="Electricity Wastage">
+                    Electricity Wastage
+                </option>
+                <option value="Air Pollution">
+                    Air Pollution
+                </option>
+                <option value="Water Pollution">
+                    Water Pollution
+                </option>
+                <option value="Tree Cutting">
+                    Tree Cutting
+                </option>
+                <option value="Other">
+                    Other
+                </option>
+            </select>
 
-    <p>
-        <a href="student-dashboard.html">
-            ← Back to Dashboard
-        </a>
-    </p>
+            <label for="complaintLocation">
+                Problem Location
+            </label>
 
-</section>
+            <input
+                type="text"
+                id="complaintLocation"
+                placeholder="Example: Block A, First Floor"
+                required
+            >
+
+            <label for="complaintDescription">
+                Problem Description
+            </label>
+
+            <textarea
+                id="complaintDescription"
+                rows="5"
+                placeholder="Describe the environmental problem"
+                required
+            ></textarea>
+
+            <label for="complaintPhoto">
+                📸 Upload Problem Photo
+            </label>
+
+            <input
+                type="file"
+                id="complaintPhoto"
+                accept="image/*"
+                required
+            >
+
+            <p style="font-size:13px;color:#666;">
+                Upload an image smaller than 300 KB.
+            </p>
+
+            <button type="submit">
+                Submit Complaint
+            </button>
+
+        </form>
+
+        <p id="complaintMessage" aria-live="polite"></p>
+
+        <p>
+            <a href="student-dashboard.html">
+                ← Back to Dashboard
+            </a>
+        </p>
+
+    </section>
 
 </main>
 
 <footer>
     Green Campus | Protect Our Environment 🌍
 </footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Check user login
+    if (typeof checkUserAccess === "function") {
+        const user = checkUserAccess();
+        if (!user) return;
+    }
+
+    // Submit complaint
+    document.getElementById("complaintForm")
+        .addEventListener("submit", function (event) {
+
+            if (typeof submitComplaint === "function") {
+                submitComplaint(event);
+            } else {
+                event.preventDefault();
+
+                document.getElementById("complaintMessage")
+                    .textContent =
+                    "Complaint system is unavailable.";
+            }
+        });
+
+    // Logout
+    document.getElementById("logoutBtn")
+        .addEventListener("click", function (event) {
+
+            event.preventDefault();
+
+            localStorage.removeItem("loggedInUser");
+
+            window.location.href = "login.html";
+        });
+
+});
+</script>
 
 </body>
 </html>
