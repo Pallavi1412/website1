@@ -1,58 +1,63 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Report an Issue - Green Campus</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report Issue | Green Campus</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
 </head>
 <body>
 
-    <header>
-        <h1>🌱 Green Campus</h1>
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="water.html">Water</a>
-            <a href="electricity.html">Electricity</a>
-            <a href="waste.html">Waste</a>
-            <a href="air.html">Air</a>
-            <a href="report.html">Report</a>
-        </nav>
-    </header>
+<header>
+<h1>📢 Report an Environmental Issue</h1>
+<p>Help us make our campus clean and green!</p>
+</header>
 
-    <section class="hero">
-        <h1>📢 Report a Campus Problem</h1>
-        <p>Help us make our campus clean and green!</p>
+<nav>
+<a href="index.html">Home</a>
+<a href="about.html">About</a>
+<a href="air.html">Air</a>
+<a href="water.html">Water</a>
+<a href="waste.html">Waste</a>
+<a href="report.html">Report Issue</a>
+<a href="dashboard.html">Dashboard</a>
+</nav>
 
-        <form>
-            <label>Your Name:</label><br>
-            <input type="text" placeholder="Enter your name" required>
-            <br><br>
+<div class="container">
+<div class="card">
+<h2>Submit Your Complaint</h2>
 
-            <label>Problem Category:</label><br>
-            <select required>
-                <option value="">Select a problem</option>
-                <option>Water Leakage</option>
-                <option>Electricity Wastage</option>
-                <option>Waste Management</option>
-                <option>Air Pollution</option>
-            </select>
-            <br><br>
+<form onsubmit="submitReport(event)">
 
-            <label>Describe the Problem:</label><br>
-            <textarea placeholder="Describe your problem..." required></textarea>
-            <br><br>
+<label>Student Name</label>
+<input type="text" id="name" placeholder="Enter your name" required>
 
-            <button type="submit">Submit Report</button>
-        </form>
+<label>Issue Category</label>
+<select id="category" required>
+<option value="">Select an issue</option>
+<option>Air Pollution</option>
+<option>Water Pollution</option>
+<option>Waste Management</option>
+<option>Electricity Wastage</option>
+<option>Other</option>
+</select>
 
-        <br>
-        <a href="air.html">⬅ Previous: Air Pollution</a>
-        <br><br>
-        <a href="index.html">Home</a>
-    </section>
+<label>Campus Location</label>
+<input type="text" id="location" placeholder="Enter location" required>
+
+<label>Describe the Issue</label>
+<textarea id="description" rows="5" placeholder="Explain the problem..." required></textarea>
+
+<button type="button" onclick="startVoice()">🎤 Speak</button>
+<button type="submit">Submit Report</button>
+
+</form>
+</div>
+</div>
+
+<footer>Thank you for protecting our environment! 🌱</footer>
 
 </body>
 </html>
