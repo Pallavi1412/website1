@@ -1,10 +1,13 @@
 
+/* ===============================
+   GREEN CAMPUS - REPORT FUNCTIONS
+================================ */
+
 function getReports() {
     try {
         const reports = JSON.parse(
             localStorage.getItem("greenCampusReports") || "[]"
         );
-
         return Array.isArray(reports) ? reports : [];
     } catch (error) {
         return [];
@@ -25,7 +28,6 @@ function submitReport(event) {
     const category = document.getElementById("category").value;
     const location = document.getElementById("location").value.trim();
     const description = document.getElementById("description").value.trim();
-
     const message = document.getElementById("message");
 
     if (!name || !category || !location || !description) {
@@ -36,31 +38,35 @@ function submitReport(event) {
 
     const reports = getReports();
 
-    const newReport = {
+    reports.push({
         id: Date.now(),
-        name: name,
-        category: category,
-        location: location,
-        description: description,
+        name,
+        category,
+        location,
+        description,
         status: "Pending",
         date: new Date().toLocaleString()
-    };
-
-    reports.push(newReport);
+    });
 
     try {
         saveReports(reports);
     } catch (error) {
-        message.textContent = "Unable to save report. Storage may be full.";
+        message.textContent = "Unable to save report.";
         message.style.color = "red";
         return;
     }
 
-    message.textContent = "Your environmental issue was submitted successfully!";
+    message.textContent =
+        "Your environmental issue was submitted successfully!";
     message.style.color = "green";
 
     document.querySelector("form").reset();
 }
+
+
+/* ===============================
+   LOAD ENVIRONMENTAL REPORTS
+================================ */
 
 function loadReports() {
     const reports = getReports();
@@ -87,9 +93,8 @@ function loadReports() {
     reportList.replaceChildren();
 
     if (reports.length === 0) {
-        const empty = document.createElement("p");
-        empty.textContent = "No environmental reports submitted yet.";
-        reportList.appendChild(empty);
+        reportList.textContent =
+            "No environmental reports submitted yet.";
         return;
     }
 
@@ -153,12 +158,8 @@ function updateStatus(id, newStatus) {
 
     const updatedReports = reports.map(report => {
         if (report.id === id) {
-            return {
-                ...report,
-                status: newStatus
-            };
+            return { ...report, status: newStatus };
         }
-
         return report;
     });
 
@@ -173,13 +174,17 @@ function deleteReport(id) {
 
     const reports = getReports();
 
-    const updatedReports = reports.filter(
-        report => report.id !== id
+    saveReports(
+        reports.filter(report => report.id !== id)
     );
 
-    saveReports(updatedReports);
     loadReports();
 }
+
+
+/* ===============================
+   VOICE INPUT
+================================ */
 
 function startVoice() {
     const SpeechRecognition =
@@ -187,7 +192,7 @@ function startVoice() {
         window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-        alert("Voice input is not supported in this browser. Try a supported browser.");
+        alert("Voice input is not supported in this browser.");
         return;
     }
 
@@ -198,14 +203,13 @@ function startVoice() {
     recognition.interimResults = false;
 
     recognition.onresult = function(event) {
-        const spokenText =
-            event.results[0][0].transcript;
+        const spokenText = event.results[0][0].transcript;
+        const description = document.getElementById("description");
 
-        const description =
-            document.getElementById("description");
-
-        description.value =
-            (description.value + " " + spokenText).trim();
+        if (description) {
+            description.value =
+                (description.value + " " + spokenText).trim();
+        }
     };
 
     recognition.onerror = function() {
@@ -215,14 +219,26 @@ function startVoice() {
     recognition.start();
 }
 
+
+/* ===============================
+   STUDENT / STAFF REGISTRATION
+================================ */
+
 function registerUser(event) {
     event.preventDefault();
 
     const name = document.getElementById("regName").value.trim();
-    const email = document.getElementById("regEmail").value.trim();
+    const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const role = document.getElementById("regRole").value;
     const password = document.getElementById("regPassword").value;
     const confirmPassword = document.getElementById("confirmPassword").value;
     const message = document.getElementById("registerMessage");
+
+    if (password.length < 8) {
+        message.textContent = "Password must contain at least 8 characters.";
+        message.style.color = "red";
+        return;
+    }
 
     if (password !== confirmPassword) {
         message.textContent = "Passwords do not match!";
@@ -230,19 +246,104 @@ function registerUser(event) {
         return;
     }
 
+    let users = [];
+
+    try {
+        users = JSON.parse(
+            localStorage.getItem("greenCampusUsers") || "[]"
+        );
+
+        if (!Array.isArray(users)) {
+            users = [];
+        }
+    } catch (error) {
+        message.textContent = "Unable to read saved accounts.";
+        message.style.color = "red";
+        return;
+    }
+
+    if (users.some(user => user.email === email)) {
+        message.textContent = "Email already registered!";
+        message.style.color = "red";
+        return;
+    }
+
+    users.push({
+        name: name,
+        email: email,
+        role: role,
+        password: password
+    });
+
+    try {
+        localStorage.setItem(
+            "greenCampusUsers",
+            JSON.stringify(users)
+        );
+    } catch (error) {
+        message.textContent = "Unable to save your account.";
+        message.style.color = "red";
+        return;
+    }
+
     message.textContent =
-        "Registration form completed! Connect an authentication service to create your account.";
+        "Registration successful! Please login.";
+
     message.style.color = "green";
+
+    document.querySelector("form").reset();
 }
+
+
+/* ===============================
+   STUDENT / STAFF LOGIN
+================================ */
 
 function loginUser(event) {
     event.preventDefault();
 
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword").value;
     const message = document.getElementById("loginMessage");
 
-    message.textContent =
-        "Login form submitted! Connect an authentication service to verify your account.";
+    let users = [];
 
-    message.style.color = "#218838";
+    try {
+        users = JSON.parse(
+            localStorage.getItem("greenCampusUsers") || "[]"
+        );
+
+        if (!Array.isArray(users)) {
+            users = [];
+        }
+    } catch (error) {
+        message.textContent = "Unable to read accounts.";
+        message.style.color = "red";
+        return;
+    }
+
+    const user = users.find(
+        u => u.email === email && u.password === password
+    );
+
+    if (!user) {
+        message.textContent = "Invalid email or password!";
+        message.style.color = "red";
+        return;
+    }
+
+    localStorage.setItem(
+        "loggedInUser",
+        JSON.stringify({
+            name: user.name,
+            email: user.email,
+            role: user.role
+        })
+    );
+
+    message.textContent =
+        "Login successful! Welcome " + user.name;
+
+    message.style.color = "green";
 }
 
