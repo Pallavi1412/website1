@@ -1,64 +1,134 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Dashboard | Green Campus</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>User Dashboard | Green Campus</title>
+
     <link rel="stylesheet" href="style.css">
+
     <script src="script.js" defer></script>
+    <script src="notifications.js" defer></script>
 </head>
-<body onload="loadStudentDashboard()">
+
+<body>
 
 <header>
     <h1>🌿 Green Campus</h1>
-    <p>Student Dashboard</p>
+    <p>Environmental Complaint Management System</p>
 </header>
 
 <nav>
+    <a href="home.html">Home</a>
     <a href="student-dashboard.html">Dashboard</a>
     <a href="complaint.html">Submit Complaint</a>
-    <a href="#" onclick="logout()">Logout</a>
+    <a href="#" id="logoutBtn">Logout</a>
 </nav>
 
 <main class="container">
+
+    <!-- WELCOME SECTION -->
+
     <section class="card">
-        <h2 id="studentWelcome">Welcome Student!</h2>
+        <h2 id="studentWelcome">
+            Welcome to Green Campus!
+        </h2>
+
         <p id="studentDetails"></p>
+
+        <p>
+            Report environmental issues and track
+            their progress towards resolution.
+        </p>
     </section>
 
+    <!-- COMPLAINT STATISTICS -->
+
     <section class="stats">
+
         <div class="stat-card">
             <h3>Total Complaints</h3>
             <p id="studentTotal">0</p>
         </div>
+
         <div class="stat-card">
             <h3>Pending</h3>
             <p id="studentPending">0</p>
         </div>
+
         <div class="stat-card">
             <h3>In Progress</h3>
             <p id="studentProgress">0</p>
         </div>
+
         <div class="stat-card">
             <h3>Resolved</h3>
             <p id="studentResolved">0</p>
         </div>
+
     </section>
+
+    <!-- COMPLAINT LIST -->
 
     <section class="card">
-        <h2>My Complaints</h2>
+
+        <h2>📋 My Environmental Complaints</h2>
+
+        <p>
+            Track your submitted complaints and
+            view their current status.
+        </p>
+
         <div id="studentComplaintList"></div>
+
     </section>
 
-    <a href="complaint.html" class="btn">
-        + Submit New Complaint
-    </a>
+    <!-- SUBMIT NEW COMPLAINT -->
+
+    <section class="card">
+
+        <h2>🌱 Report a New Problem</h2>
+
+        <p>
+            Found water leakage, garbage, electricity
+            wastage or another environmental issue?
+        </p>
+
+        <a href="complaint.html" class="btn">
+            + Submit New Complaint
+        </a>
+
+    </section>
+
 </main>
 
-<footer>Green Campus | Save Nature, Save Future 🌍</footer>
+<footer>
+    Green Campus | Together for a Greener Future 🌍
+</footer>
 
-<script src="notifications.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Load user dashboard
+    if (typeof loadStudentDashboard === "function") {
+        loadStudentDashboard();
+    }
+
+    // Logout
+    document.getElementById("logoutBtn")
+        .addEventListener("click", function (event) {
+
+            event.preventDefault();
+
+            localStorage.removeItem("loggedInUser");
+
+            window.location.href = "login.html";
+        });
+
+});
+</script>
+
 </body>
 </html>
