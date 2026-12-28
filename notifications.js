@@ -1,38 +1,58 @@
-/* GREEN CAMPUS NOTIFICATIONS */
+/* =====================================
+   GREEN CAMPUS NOTIFICATION SYSTEM
+===================================== */
 
 const NOTIFICATION_KEY = "greenCampusNotifications";
+
+// GET NOTIFICATIONS
 
 function getNotifications() {
     try {
         const data = JSON.parse(
             localStorage.getItem(NOTIFICATION_KEY) || "[]"
         );
+
         return Array.isArray(data) ? data : [];
     } catch {
         return [];
     }
 }
 
-function addNotification(role, message, recipient = "") {
-    const notifications = getNotifications();
+// SAVE NOTIFICATIONS
 
-    notifications.unshift({
-        id: "NOTIF-" + Date.now() + "-" +
-            Math.random().toString(36).slice(2, 7),
-        role,
-        recipient,
-        message,
-        read: false,
-        date: new Date().toLocaleString()
-    });
-
+function saveNotifications(notifications) {
     localStorage.setItem(
         NOTIFICATION_KEY,
         JSON.stringify(notifications)
     );
 }
 
-function currentNotificationUser() {
+// ADD NOTIFICATION
+
+function addNotification(role, message, recipient = "") {
+    const notifications = getNotifications();
+
+    notifications.unshift({
+        id: "NOTIF-" + Date.now() + "-" +
+            Math.random().toString(36).slice(2, 8),
+        role: role,
+        recipient: recipient,
+        message: message,
+        read: false,
+        date: new Date().toLocaleString()
+    });
+
+    try {
+        saveNotifications(notifications);
+        updateNotificationBell();
+    } catch (error) {
+        console.error("Notification could not be saved.", error);
+    }
+}
+
+// CURRENT USER
+
+function getNotificationUser() {
     try {
         return JSON.parse(
             localStorage.getItem("loggedInUser")
@@ -42,111 +62,179 @@ function currentNotificationUser() {
     }
 }
 
-function myNotifications() {
-    const user = currentNotificationUser();
+// FILTER NOTIFICATIONS
+
+function getMyNotifications() {
+    const user = getNotificationUser();
+
     if (!user) return [];
 
-    return getNotifications().filter(n => {
+    return getNotifications().filter(notification => {
+
         if (user.role === "Admin") {
-            return n.role === "Admin";
+            return notification.role === "Admin";
         }
 
         if (user.role === "Worker") {
-            return n.role === "Worker" &&
-                n.recipient === user.team;
+            return (
+                notification.role === "Worker" &&
+                notification.recipient === user.team
+            );
         }
 
-        return n.role === "User" &&
-            n.recipient === user.id;
+        return (
+            notification.role === "User" &&
+            notification.recipient === user.id
+        );
     });
 }
 
+// CREATE NOTIFICATION BELL
+
 function createNotificationBell() {
-    const user = currentNotificationUser();
+    const user = getNotificationUser();
+
     if (!user) return;
 
     const nav = document.querySelector("nav");
-    if (!nav) return;
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.id = "notificationBell";
-    button.style.marginLeft = "12px";
-
-    const panel = document.createElement("div");
-    panel.id = "notificationPanel";
-    panel.style.display = "none";
-    panel.style.background = "white";
-    panel.style.color = "#263b32";
-    panel.style.padding = "15px";
-    panel.style.borderRadius = "10px";
-    panel.style.margin = "10px auto";
-    panel.style.maxWidth = "450px";
-    panel.style.textAlign = "left";
-
-    function renderNotifications() {
-        const notifications = myNotifications();
-        const unread = notifications.filter(n => !n.read).length;
-
-        button.textContent = "🔔 " + unread;
-        panel.replaceChildren();
-
-        if (!notifications.length) {
-            panel.textContent = "No notifications yet.";
-            return;
-        }
-
-        notifications.forEach(n => {
-            const item = document.createElement("div");
-            item.style.padding = "10px";
-            item.style.borderBottom = "1px solid #ddd";
-
-            const text = document.createElement("p");
-            text.textContent = n.message;
-
-            const date = document.createElement("small");
-            date.textContent = n.date;
-
-            item.appendChild(text);
-            item.appendChild(date);
-
-            if (!n.read) {
-                const readButton = document.createElement("button");
-                readButton.type = "button";
-                readButton.textContent = "Mark Read";
-
-                readButton.addEventListener("click", () => {
-                    const all = getNotifications();
-
-                    const target = all.find(x => x.id === n.id);
-                    if (target) target.read = true;
-
-                    localStorage.setItem(
-                        NOTIFICATION_KEY,
-                        JSON.stringify(all)
-                    );
-
-                    renderNotifications();
-                });
-
-                item.appendChild(readButton);
-            }
-
-            panel.appendChild(item);
-        });
+    if (!nav || document.getElementById("notificationBell")) {
+        return;
     }
 
-    button.addEventListener("click", () => {
-        panel.style.display =
-            panel.style.display === "none" ? "block" : "none";
+    const bell = document.createElement("button");
 
-        renderNotifications();
+    bell.type = "button";
+    bell.id = "notificationBell";
+    bell.textContent = "🔔 Notifications";
+
+    const panel = document.createElement("section");
+
+    panel.id = "notificationPanel";
+    panel.hidden = true;
+
+    panel.style.background = "#ffffff";
+    panel.style.padding = "20px";
+    panel.style.margin = "15px auto";
+    panel.style.maxWidth = "550px";
+    panel.style.borderRadius = "12px";
+    panel.style.boxShadow = "0 4px 15px rgba(0,0,0,0.1)";
+
+    bell.addEventListener("click", function () {
+        panel.hidden = !panel.hidden;
+
+        if (!panel.hidden) {
+            displayNotifications();
+        }
     });
 
-    nav.appendChild(button);
+    nav.appendChild(bell);
     nav.insertAdjacentElement("afterend", panel);
 
-    renderNotifications();
+    updateNotificationBell();
 }
 
-document.addEventListener("DOMContentLoaded", createNotificationBell);
+// UPDATE BELL COUNT
+
+function updateNotificationBell() {
+    const bell = document.getElementById("notificationBell");
+
+    if (!bell) return;
+
+    const unread = getMyNotifications().filter(
+        notification => !notification.read
+    ).length;
+
+    bell.textContent = "🔔 Notifications (" + unread + ")";
+}
+
+// DISPLAY NOTIFICATIONS
+
+function displayNotifications() {
+    const panel = document.getElementById("notificationPanel");
+
+    if (!panel) return;
+
+    const notifications = getMyNotifications();
+
+    panel.replaceChildren();
+
+    const heading = document.createElement("h2");
+    heading.textContent = "🔔 My Notifications";
+
+    panel.appendChild(heading);
+
+    if (notifications.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "No notifications yet.";
+
+        panel.appendChild(empty);
+        return;
+    }
+
+    notifications.forEach(notification => {
+
+        const item = document.createElement("div");
+
+        item.style.padding = "15px";
+        item.style.margin = "10px 0";
+        item.style.borderRadius = "10px";
+        item.style.background = notification.read
+            ? "#f5f5f5"
+            : "#e8f7ec";
+
+        const text = document.createElement("p");
+        text.textContent = notification.message;
+
+        const date = document.createElement("small");
+        date.textContent = notification.date;
+
+        item.appendChild(text);
+        item.appendChild(date);
+
+        if (!notification.read) {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.textContent = "Mark as Read";
+
+            button.addEventListener("click", function () {
+                markNotificationRead(notification.id);
+            });
+
+            item.appendChild(document.createElement("br"));
+            item.appendChild(button);
+        }
+
+        panel.appendChild(item);
+    });
+}
+
+// MARK NOTIFICATION AS READ
+
+function markNotificationRead(id) {
+    const notifications = getNotifications();
+
+    const notification = notifications.find(
+        item => item.id === id
+    );
+
+    if (!notification) return;
+
+    notification.read = true;
+
+    try {
+        saveNotifications(notifications);
+
+        updateNotificationBell();
+        displayNotifications();
+    } catch (error) {
+        console.error("Unable to update notification.", error);
+    }
+}
+
+// INITIALIZE
+
+document.addEventListener("DOMContentLoaded", function () {
+    createNotificationBell();
+});
