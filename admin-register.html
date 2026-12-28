@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Registration | Green Campus</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+
+<body>
+
+<header>
+    <h1>🌿 Green Campus</h1>
+    <p>Administrator Registration</p>
+</header>
+
+<nav>
+    <a href="index.html">Welcome</a>
+    <a href="home.html">Home</a>
+    <a href="admin-login.html">Admin Login</a>
+</nav>
+
+<main class="container">
+
+<section class="card auth-card">
+
+    <h2>🛡️ Admin Registration</h2>
+
+    <p>Create an administrator demo account.</p>
+
+    <form id="adminRegisterForm">
+
+        <label for="adminRegName">Full Name</label>
+        <input type="text" id="adminRegName"
+               placeholder="Enter full name" required>
+
+        <label for="adminRegEmail">Email Address</label>
+        <input type="email" id="adminRegEmail"
+               placeholder="Enter email" required>
+
+        <label for="adminRegPassword">Password</label>
+        <input type="password" id="adminRegPassword"
+               placeholder="Minimum 8 characters"
+               minlength="8" required>
+
+        <label for="adminRegConfirm">Confirm Password</label>
+        <input type="password" id="adminRegConfirm"
+               placeholder="Confirm password" required>
+
+        <button type="submit">Register Admin</button>
+
+    </form>
+
+    <p id="adminRegisterMessage" aria-live="polite"></p>
+
+    <p>
+        Already registered?
+        <a href="admin-login.html">Admin Login</a>
+    </p>
+
+</section>
+
+</main>
+
+<footer>
+    Green Campus | Administrator Portal 🌍
+</footer>
+
+<script>
+document.getElementById("adminRegisterForm")
+.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("adminRegName").value.trim();
+    const email = document.getElementById("adminRegEmail").value.trim().toLowerCase();
+    const password = document.getElementById("adminRegPassword").value;
+    const confirmPassword = document.getElementById("adminRegConfirm").value;
+    const message = document.getElementById("adminRegisterMessage");
+
+    if (!name || !email || password.length < 8) {
+        message.textContent = "Please complete all fields correctly.";
+        message.style.color = "red";
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        message.textContent = "Passwords do not match.";
+        message.style.color = "red";
+        return;
+    }
+
+    try {
+        const admins = JSON.parse(
+            localStorage.getItem("greenCampusAdmins") || "[]"
+        );
+
+        if (admins.some(admin => admin.email === email)) {
+            message.textContent = "Admin email already registered.";
+            message.style.color = "red";
+            return;
+        }
+
+        admins.push({
+            id: "ADMIN-" + Date.now(),
+            name,
+            email,
+            password
+        });
+
+        localStorage.setItem(
+            "greenCampusAdmins",
+            JSON.stringify(admins)
+        );
+
+        message.textContent = "Admin registered successfully!";
+        message.style.color = "green";
+
+        this.reset();
+
+    } catch (error) {
+        message.textContent = "Unable to register admin.";
+        message.style.color = "red";
+    }
+});
+</script>
+
+</body>
+</html>
