@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,14 +6,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Worker Dashboard | Green Campus</title>
 <link rel="stylesheet" href="style.css">
-<script src="notifications.js" defer></script>
+<style>
+.task-card {
+    background: white;
+    padding: 20px;
+    margin: 18px 0;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px #00000015;
+}
+.task-card button {
+    margin: 8px 5px 8px 0;
+}
+.task-status {
+    font-weight: bold;
+    color: #16834b;
+}
+.task-card img {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    border-radius: 10px;
+    margin: 10px 0;
+}
+</style>
 </head>
 
 <body>
 
 <header>
     <h1>🌿 Green Campus</h1>
-    <p>Maintenance Worker Dashboard</p>
+    <p>Worker Dashboard - Maintenance Portal</p>
 </header>
 
 <nav>
@@ -23,26 +46,23 @@
 <main class="container">
 
 <section class="card">
-    <h2 id="workerWelcome">👷 Welcome Worker!</h2>
+    <h2 id="workerWelcome">Welcome Worker 👷</h2>
     <p id="workerDetails"></p>
 </section>
 
 <section class="stats">
     <div class="stat-card">
-        <h3>Total Assigned</h3>
+        <h3>Total Tasks</h3>
         <p id="workerTotal">0</p>
     </div>
-
     <div class="stat-card">
         <h3>Pending</h3>
         <p id="workerPending">0</p>
     </div>
-
     <div class="stat-card">
         <h3>In Progress</h3>
         <p id="workerProgress">0</p>
     </div>
-
     <div class="stat-card">
         <h3>Completed</h3>
         <p id="workerCompleted">0</p>
@@ -51,29 +71,31 @@
 
 <section class="card">
     <h2>📋 My Assigned Complaints</h2>
-    <div id="workerComplaintList"></div>
+    <div id="workerComplaintList">
+        Loading tasks...
+    </div>
 </section>
 
 </main>
 
 <footer>
-    Green Campus | Maintenance Management 🌍
+    Green Campus | Together for a Greener Campus 🌍
 </footer>
 
 <script>
 const REPORT_KEY = "greenCampusReports";
 const SESSION_KEY = "loggedInUser";
 
-function getCurrentWorker() {
+function getWorker() {
     try {
-        const user = JSON.parse(localStorage.getItem(SESSION_KEY));
+        const worker = JSON.parse(localStorage.getItem(SESSION_KEY));
 
-        if (!user || user.role !== "Worker" || !user.team) {
+        if (!worker || worker.role !== "Worker" || !worker.id) {
             window.location.href = "worker-login.html";
             return null;
         }
 
-        return user;
+        return worker;
     } catch {
         window.location.href = "worker-login.html";
         return null;
@@ -82,4 +104,245 @@ function getCurrentWorker() {
 
 function getReports() {
     try {
- 
+        const reports = JSON.parse(
+            localStorage.getItem(REPORT_KEY) || "[]"
+        );
+
+        return Array.isArray(reports) ? reports : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveReports(reports) {
+    localStorage.setItem(REPORT_KEY, JSON.stringify(reports));
+}
+
+function addText(card, label, value) {
+    const p = document.createElement("p");
+    const strong = document.createElement("strong");
+
+    strong.textContent = label + ": ";
+    p.appendChild(strong);
+    p.appendChild(document.createTextNode(value || "Not available"));
+
+    card.appendChild(p);
+}
+
+function addImage(card, heading, source) {
+    if (!source) return;
+
+    const h3 = document.createElement("h3");
+    h3.textContent = heading;
+
+    const img = document.createElement("img");
+    img.src = source;
+    img.alt = heading;
+
+    card.appendChild(h3);
+    card.appendChild(img);
+}
+
+function loadWorkerDashboard() {
+    const worker = getWorker();
+    if (!worker) return;
+
+    const reports = getReports().filter(
+        report => report.assignedWorkerId === worker.id
+    );
+
+    document.getElementById("workerWelcome").textContent =
+        "Welcome, " + worker.name + " 👷";
+
+    document.getElementById("workerDetails").textContent =
+        worker.email + " | " + worker.team;
+
+    document.getElementById("workerTotal").textContent =
+        reports.length;
+
+    document.getElementById("workerPending").textContent =
+        reports.filter(r => r.status === "Pending").length;
+
+    document.getElementById("workerProgress").textContent =
+        reports.filter(r => r.status === "In Progress").length;
+
+    document.getElementById("workerCompleted").textContent =
+        reports.filter(r =>
+            ["Work Completed", "Resolved"].includes(r.status)
+        ).length;
+
+    const list = document.getElementById("workerComplaintList");
+    list.replaceChildren();
+
+    if (reports.length === 0) {
+        list.textContent =
+            "🌱 No complaints assigned to you yet. Please wait for the Admin.";
+        return;
+    }
+
+    reports.slice().reverse().forEach(report => {
+        const card = document.createElement("div");
+        card.className = "task-card";
+
+        addText(card, "Complaint ID", report.id);
+        addText(card, "Student Name", report.studentName);
+        addText(card, "Category", report.category);
+        addText(card, "Location", report.location);
+        addText(card, "Description", report.description);
+        addText(card, "Status", report.status);
+
+        addImage(card, "📸 Problem Photo", report.beforePhoto);
+
+        if (
+            report.status === "Pending" ||
+            report.status === "In Progress"
+        ) {
+            const start = document.createElement("button");
+            start.textContent = "🚀 Start Work";
+
+            start.onclick = function() {
+                updateWorkerTask(report.id, "In Progress");
+            };
+
+            card.appendChild(start);
+
+            const heading = document.createElement("h3");
+            heading.textContent = "📸 Upload After Work Photo";
+            card.appendChild(heading);
+
+            const photo = document.createElement("input");
+            photo.type = "file";
+            photo.accept = "image/*";
+            card.appendChild(photo);
+
+            const complete = document.createElement("button");
+            complete.textContent = "✅ Submit Completed Work";
+
+            complete.onclick = function() {
+                if (!photo.files.length) {
+                    alert("Please upload the completed work photo.");
+                    return;
+                }
+
+                const file = photo.files[0];
+
+                if (!file.type.startsWith("image/")) {
+                    alert("Please select an image.");
+                    return;
+                }
+
+                if (file.size > 300000) {
+                    alert("Image must be under 300 KB.");
+                    return;
+                }
+
+                const reader = new FileReader();
+
+                reader.onload = function() {
+                    updateWorkerTask(
+                        report.id,
+                        "Work Completed",
+                        reader.result
+                    );
+                };
+
+                reader.onerror = function() {
+                    alert("Unable to read image.");
+                };
+
+                reader.readAsDataURL(file);
+            };
+
+            card.appendChild(complete);
+        }
+
+        if (report.status === "Work Completed") {
+            addText(
+                card,
+                "Message",
+                "Waiting for Admin approval."
+            );
+        }
+
+        if (report.completionPhoto) {
+            addImage(
+                card,
+                "✅ Completed Work Photo",
+                report.completionPhoto
+            );
+        }
+
+        if (report.status === "Resolved") {
+            addText(card, "Final Result", "Approved by Admin 🎉");
+        }
+
+        list.appendChild(card);
+    });
+}
+
+function updateWorkerTask(id, status, photo = "") {
+    const worker = getWorker();
+    if (!worker) return;
+
+    const reports = getReports();
+
+    const report = reports.find(r =>
+        r.id === id &&
+        r.assignedWorkerId === worker.id
+    );
+
+    if (!report) {
+        alert("This task is not assigned to your account.");
+        return;
+    }
+
+    if (!["Pending", "In Progress"].includes(report.status)) {
+        alert("This task cannot be updated now.");
+        return;
+    }
+
+    if (!["In Progress", "Work Completed"].includes(status)) {
+        return;
+    }
+
+    if (status === "Work Completed" && !photo) {
+        alert("Please upload a completed work photo.");
+        return;
+    }
+
+    report.status = status;
+
+    if (photo) {
+        report.completionPhoto = photo;
+    }
+
+    try {
+        saveReports(reports);
+
+        alert(
+            status === "In Progress"
+                ? "Work started successfully!"
+                : "Completed work submitted to Admin!"
+        );
+
+        loadWorkerDashboard();
+    } catch {
+        alert("Unable to save task. Try a smaller photo.");
+    }
+}
+
+document.getElementById("logoutBtn").addEventListener(
+    "click",
+    function(event) {
+        event.preventDefault();
+
+        localStorage.removeItem(SESSION_KEY);
+        window.location.href = "worker-login.html";
+    }
+);
+
+loadWorkerDashboard();
+</script>
+
+</body>
+</html>
