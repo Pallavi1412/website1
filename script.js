@@ -599,3 +599,36 @@ function deleteComplaint(id) {
     saveReports(reports);
     loadAdminDashboard();
 }
+
+function assignWorkToWorker(complaintId, workerId) {
+
+    const reports = JSON.parse(
+        localStorage.getItem("greenCampusReports") || "[]"
+    );
+
+    const workers = JSON.parse(
+        localStorage.getItem("greenCampusWorkers") || "[]"
+    );
+
+    const complaint = reports.find(r => r.id === complaintId);
+    const worker = workers.find(w => w.id === workerId);
+
+    if (!complaint || !worker) {
+        alert("Complaint or worker not found!");
+        return;
+    }
+
+    complaint.assignedWorkerId = worker.id;
+    complaint.assignedWorker = worker.name;
+    complaint.assignedWorkerTeam = worker.team;
+    complaint.status = "Pending";
+
+    localStorage.setItem(
+        "greenCampusReports",
+        JSON.stringify(reports)
+    );
+
+    alert("Work assigned successfully to " + worker.name);
+
+    loadAdminDashboard();
+}
