@@ -1,14 +1,16 @@
 
-/* ==========================================
-   GREEN CAMPUS - COMPLETE MAIN JAVASCRIPT
-========================================== */
+/* =====================================
+   GREEN CAMPUS - COMPLETE SCRIPT.JS
+===================================== */
 
 const USER_KEY = "greenCampusUsers";
-const WORKER_KEY = "greenCampusWorkers";
 const REPORT_KEY = "greenCampusReports";
 const SESSION_KEY = "loggedInUser";
+const WORKER_KEY = "greenCampusWorkers";
 
-function readData(key) {
+/* STORAGE */
+
+function readStorage(key) {
     try {
         const data = JSON.parse(localStorage.getItem(key) || "[]");
         return Array.isArray(data) ? data : [];
@@ -18,19 +20,23 @@ function readData(key) {
 }
 
 function getUsers() {
-    return readData(USER_KEY);
-}
-
-function getWorkers() {
-    return readData(WORKER_KEY);
+    return readStorage(USER_KEY);
 }
 
 function getReports() {
-    return readData(REPORT_KEY);
+    return readStorage(REPORT_KEY);
 }
 
-function saveReports(data) {
-    localStorage.setItem(REPORT_KEY, JSON.stringify(data));
+function getWorkers() {
+    return readStorage(WORKER_KEY);
+}
+
+function saveUsers(users) {
+    localStorage.setItem(USER_KEY, JSON.stringify(users));
+}
+
+function saveReports(reports) {
+    localStorage.setItem(REPORT_KEY, JSON.stringify(reports));
 }
 
 function getCurrentUser() {
@@ -41,9 +47,9 @@ function getCurrentUser() {
     }
 }
 
-function showMessage(element, message, color = "green") {
+function showMessage(element, text, color = "green") {
     if (element) {
-        element.textContent = message;
+        element.textContent = text;
         element.style.color = color;
     }
 }
@@ -54,7 +60,7 @@ function notify(role, message, recipient = "") {
     }
 }
 
-/* ========== STUDENT REGISTRATION ========== */
+/* STUDENT REGISTRATION */
 
 function registerUser(event) {
     event.preventDefault();
@@ -93,7 +99,7 @@ function registerUser(event) {
     });
 
     try {
-        localStorage.setItem(USER_KEY, JSON.stringify(users));
+        saveUsers(users);
         showMessage(message, "Registration successful!");
         document.getElementById("registerForm").reset();
     } catch {
@@ -101,7 +107,7 @@ function registerUser(event) {
     }
 }
 
-/* ========== STUDENT LOGIN ========== */
+/* STUDENT LOGIN */
 
 function loginUser(event) {
     event.preventDefault();
@@ -135,7 +141,7 @@ function loginUser(event) {
     window.location.href = "student-dashboard.html";
 }
 
-/* ========== ACCESS CONTROL ========== */
+/* ACCESS CONTROL */
 
 function requireUser() {
     const user = getCurrentUser();
@@ -159,12 +165,16 @@ function requireAdmin() {
     return user;
 }
 
+function checkUserAccess() {
+    return requireUser();
+}
+
 function logout() {
     localStorage.removeItem(SESSION_KEY);
     window.location.href = "home.html";
 }
 
-/* ========== COMPLAINT SUBMISSION ========== */
+/* STUDENT COMPLAINT SUBMISSION */
 
 function submitComplaint(event) {
     event.preventDefault();
@@ -186,7 +196,7 @@ function submitComplaint(event) {
     const file = photoInput.files[0];
 
     if (!file.type.startsWith("image/")) {
-        showMessage(message, "Please select an image.", "red");
+        showMessage(message, "Select an image.", "red");
         return;
     }
 
@@ -223,16 +233,15 @@ function submitComplaint(event) {
         try {
             saveReports(reports);
 
-            notify("Admin", "New complaint " + complaint.id);
+            notify("Admin", "New complaint " + complaint.id +
+                " submitted by " + user.name);
 
-            notify(
-                "User",
-                "Your complaint was submitted successfully.",
-                user.id
-            );
+            notify("User", "Your complaint " + complaint.id +
+                " was submitted successfully.", user.id);
 
             showMessage(message, "Complaint submitted successfully!");
             document.getElementById("complaintForm").reset();
+
         } catch {
             showMessage(message, "Storage full. Use a smaller photo.", "red");
         }
@@ -245,7 +254,7 @@ function submitComplaint(event) {
     reader.readAsDataURL(file);
 }
 
-/* ========== DISPLAY HELPERS ========== */
+/* DISPLAY HELPERS */
 
 function addDetail(card, label, value) {
     const p = document.createElement("p");
@@ -254,7 +263,6 @@ function addDetail(card, label, value) {
     strong.textContent = label + ": ";
     p.appendChild(strong);
     p.appendChild(document.createTextNode(value || "Not available"));
-
     card.appendChild(p);
 }
 
@@ -275,7 +283,7 @@ function addPhoto(card, title, source) {
     card.appendChild(image);
 }
 
-/* ========== STUDENT DASHBOARD ========== */
+/* STUDENT DASHBOARD */
 
 function loadStudentDashboard() {
     const user = requireUser();
@@ -295,7 +303,9 @@ function loadStudentDashboard() {
         reports.filter(r => r.status === "Pending").length;
 
     document.getElementById("studentProgress").textContent =
-        reports.filter(r => ["In Progress", "Work Completed"].includes(r.status)).length;
+        reports.filter(r =>
+            ["In Progress", "Work Completed"].includes(r.status)
+        ).length;
 
     document.getElementById("studentResolved").textContent =
         reports.filter(r => r.status === "Resolved").length;
@@ -330,14 +340,13 @@ function loadStudentDashboard() {
     });
 }
 
-/* ========== ADMIN DASHBOARD ========== */
+/* ADMIN DASHBOARD */
 
 function loadAdminDashboard() {
     if (!requireAdmin()) return;
 
     const reports = getReports();
     const users = getUsers();
-    const workers = getWorkers();
 
     document.getElementById("adminTotal").textContent = reports.length;
 
@@ -345,14 +354,15 @@ function loadAdminDashboard() {
         reports.filter(r => r.status === "Pending").length;
 
     document.getElementById("adminProgress").textContent =
-        reports.filter(r => ["In Progress", "Work Completed"].includes(r.status)).length;
+        reports.filter(r =>
+            ["In Progress", "Work Completed"].includes(r.status)
+        ).length;
 
     document.getElementById("adminResolved").textContent =
         reports.filter(r => r.status === "Resolved").length;
 
     document.getElementById("userCount").textContent =
-        "Registered Students: " + users.length +
-        " | Registered Workers: " + workers.length;
+        "Total Registered Users: " + users.length;
 
     const userList = document.getElementById("registeredUserList");
     userList.replaceChildren();
@@ -364,7 +374,6 @@ function loadAdminDashboard() {
         addDetail(card, "Name", user.name);
         addDetail(card, "Email", user.email);
         addDetail(card, "Department", user.department);
-        addDetail(card, "Role", user.role);
 
         userList.appendChild(card);
     });
@@ -372,22 +381,22 @@ function loadAdminDashboard() {
     displayAdminComplaints(reports);
 }
 
-/* ========== ADMIN COMPLAINT DISPLAY ========== */
+/* ADMIN COMPLAINTS AND WORKER ASSIGNMENT */
 
 function displayAdminComplaints(reports) {
     const list = document.getElementById("adminComplaintList");
-    const searchBox = document.getElementById("searchComplaint");
-    const filterBox = document.getElementById("filterStatus");
 
-    const search = searchBox ? searchBox.value.trim().toLowerCase() : "";
-    const filter = filterBox ? filterBox.value : "All";
+    const search = document.getElementById("searchComplaint")
+        .value.trim().toLowerCase();
+
+    const filter = document.getElementById("filterStatus").value;
 
     const workers = getWorkers();
 
     list.replaceChildren();
 
     const filtered = reports.filter(r => {
-        const matches = [
+        const matchesSearch = [
             r.studentName,
             r.studentEmail,
             r.location,
@@ -397,30 +406,31 @@ function displayAdminComplaints(reports) {
             String(value || "").toLowerCase().includes(search)
         );
 
-        return matches && (filter === "All" || r.status === filter);
+        return matchesSearch &&
+            (filter === "All" || r.status === filter);
     });
 
     if (!filtered.length) {
-        list.textContent = "No complaints available.";
+        list.textContent = "No matching complaints.";
         return;
     }
 
-    filtered.slice().reverse().forEach(r => {
+    filtered.slice().reverse().forEach(complaint => {
         const card = document.createElement("div");
         card.className = "complaint-item";
 
-        addDetail(card, "Complaint ID", r.id);
-        addDetail(card, "Student", r.studentName);
-        addDetail(card, "Email", r.studentEmail);
-        addDetail(card, "Category", r.category);
-        addDetail(card, "Location", r.location);
-        addDetail(card, "Description", r.description);
-        addDetail(card, "Status", r.status);
+        addDetail(card, "Complaint ID", complaint.id);
+        addDetail(card, "Student", complaint.studentName);
+        addDetail(card, "Email", complaint.studentEmail);
+        addDetail(card, "Category", complaint.category);
+        addDetail(card, "Location", complaint.location);
+        addDetail(card, "Description", complaint.description);
+        addDetail(card, "Status", complaint.status);
 
-        addPhoto(card, "📸 Problem Photo", r.beforePhoto);
+        addPhoto(card, "📸 Before Photo", complaint.beforePhoto);
 
         const label = document.createElement("label");
-        label.textContent = "👷 Assign Registered Worker";
+        label.textContent = "👷 Assign Work to Registered Worker";
 
         const select = document.createElement("select");
 
@@ -431,10 +441,11 @@ function displayAdminComplaints(reports) {
 
         workers.forEach(worker => {
             const option = document.createElement("option");
+
             option.value = worker.id;
             option.textContent = worker.name + " - " + worker.team;
 
-            if (r.assignedWorkerId === worker.id) {
+            if (complaint.assignedWorkerId === worker.id) {
                 option.selected = true;
             }
 
@@ -442,35 +453,41 @@ function displayAdminComplaints(reports) {
         });
 
         select.addEventListener("change", function () {
-            if (!this.value) return;
-
-            const worker = workers.find(w => w.id === this.value);
-            if (!worker) return;
-
-            assignWorker(r.id, worker);
+            if (this.value) {
+                assignWorkToWorker(complaint.id, this.value);
+            }
         });
 
         card.appendChild(label);
         card.appendChild(select);
 
-        addDetail(card, "Assigned Worker", r.assignedWorker || "Not Assigned");
-        addDetail(card, "Worker Team", r.assignedWorkerTeam || "Not Assigned");
+        addDetail(card, "Assigned Worker",
+            complaint.assignedWorker || "Not Assigned");
 
-        addPhoto(card, "📸 Completed Work Photo", r.completionPhoto);
+        addDetail(card, "Worker Team",
+            complaint.assignedWorkerTeam || "Not Assigned");
 
-        if (r.status === "Work Completed") {
+        addPhoto(card, "📸 Completed Work Photo", complaint.completionPhoto);
+
+        if (complaint.status === "Work Completed") {
             const approve = document.createElement("button");
             approve.textContent = "✅ Approve Resolution";
-            approve.onclick = () => updateComplaint(r.id, {
-                status: "Resolved"
-            });
+
+            approve.onclick = function () {
+                updateComplaint(complaint.id, {
+                    status: "Resolved"
+                });
+            };
 
             const reject = document.createElement("button");
             reject.textContent = "🔄 Request Rework";
-            reject.onclick = () => updateComplaint(r.id, {
-                status: "In Progress",
-                completionPhoto: ""
-            });
+
+            reject.onclick = function () {
+                updateComplaint(complaint.id, {
+                    status: "In Progress",
+                    completionPhoto: ""
+                });
+            };
 
             card.appendChild(approve);
             card.appendChild(reject);
@@ -478,137 +495,23 @@ function displayAdminComplaints(reports) {
 
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "🗑️ Delete Complaint";
-        deleteButton.onclick = () => deleteComplaint(r.id);
+
+        deleteButton.onclick = function () {
+            deleteComplaint(complaint.id);
+        };
 
         card.appendChild(deleteButton);
         list.appendChild(card);
     });
 }
 
-/* ========== ADMIN ASSIGNS WORKER ========== */
-
-function assignWorker(complaintId, worker) {
-    if (!requireAdmin()) return;
-
-    const reports = getReports();
-    const report = reports.find(r => r.id === complaintId);
-
-    if (!report) {
-        alert("Complaint not found.");
-        return;
-    }
-
-    report.assignedWorkerId = worker.id;
-    report.assignedWorker = worker.name;
-    report.assignedWorkerTeam = worker.team;
-    report.status = "Pending";
-
-    try {
-        saveReports(reports);
-
-        notify(
-            "Worker",
-            "New complaint assigned: " + complaintId,
-            worker.id
-        );
-
-        notify(
-            "User",
-            "Your complaint has been assigned to " + worker.name,
-            report.userId
-        );
-
-        alert("Work successfully assigned to " + worker.name + "!");
-
-        loadAdminDashboard();
-    } catch {
-        alert("Unable to assign worker.");
-    }
-}
-
-/* ========== ADMIN UPDATE COMPLAINT ========== */
-
-function updateComplaint(id, changes) {
-    if (!requireAdmin()) return;
-
-    const reports = getReports();
-    const report = reports.find(r => r.id === id);
-
-    if (!report) return;
-
-    const previousStatus = report.status;
-
-    const validStatuses = [
-        "Pending",
-        "In Progress",
-        "Work Completed",
-        "Resolved"
-    ];
-
-    if (changes.status && !validStatuses.includes(changes.status)) {
-        return;
-    }
-
-    Object.assign(report, changes);
-
-    try {
-        saveReports(reports);
-
-        if (changes.status === "Resolved") {
-            notify(
-                "User",
-                "Your complaint " + id + " has been resolved!",
-                report.userId
-            );
-
-            notify(
-                "Worker",
-                "Your work has been approved for complaint " + id,
-                report.assignedWorkerId
-            );
-        }
-
-        if (
-            changes.status === "In Progress" &&
-            previousStatus === "Work Completed"
-        ) {
-            notify(
-                "Worker",
-                "Admin requested rework for complaint " + id,
-                report.assignedWorkerId
-            );
-        }
-
-        loadAdminDashboard();
-    } catch {
-        alert("Unable to update complaint.");
-    }
-}
-
-/* ========== DELETE COMPLAINT ========== */
-
-function deleteComplaint(id) {
-    if (!requireAdmin()) return;
-
-    if (!confirm("Are you sure you want to delete this complaint?")) {
-        return;
-    }
-
-    const reports = getReports().filter(r => r.id !== id);
-
-    saveReports(reports);
-    loadAdminDashboard();
-}
+/* ADMIN ASSIGNS A REGISTERED WORKER */
 
 function assignWorkToWorker(complaintId, workerId) {
+    if (!requireAdmin()) return;
 
-    const reports = JSON.parse(
-        localStorage.getItem("greenCampusReports") || "[]"
-    );
-
-    const workers = JSON.parse(
-        localStorage.getItem("greenCampusWorkers") || "[]"
-    );
+    const reports = getReports();
+    const workers = getWorkers();
 
     const complaint = reports.find(r => r.id === complaintId);
     const worker = workers.find(w => w.id === workerId);
@@ -622,13 +525,108 @@ function assignWorkToWorker(complaintId, workerId) {
     complaint.assignedWorker = worker.name;
     complaint.assignedWorkerTeam = worker.team;
     complaint.status = "Pending";
+    complaint.completionPhoto = "";
 
-    localStorage.setItem(
-        "greenCampusReports",
-        JSON.stringify(reports)
-    );
+    try {
+        saveReports(reports);
 
-    alert("Work assigned successfully to " + worker.name);
+        notify(
+            "Worker",
+            "New complaint " + complaintId + " assigned to you.",
+            worker.id
+        );
 
-    loadAdminDashboard();
+        notify(
+            "User",
+            "Your complaint was assigned to " + worker.name + ".",
+            complaint.userId
+        );
+
+        alert("✅ Work assigned successfully to " + worker.name);
+
+        loadAdminDashboard();
+
+    } catch {
+        alert("Unable to assign work.");
+    }
+}
+
+/* ADMIN UPDATE COMPLAINT */
+
+function updateComplaint(id, changes) {
+    if (!requireAdmin()) return;
+
+    const reports = getReports();
+    const complaint = reports.find(r => r.id === id);
+
+    if (!complaint) return;
+
+    const previousStatus = complaint.status;
+
+    const validStatuses = [
+        "Pending",
+        "In Progress",
+        "Work Completed",
+        "Resolved"
+    ];
+
+    if (
+        changes.status !== undefined &&
+        !validStatuses.includes(changes.status)
+    ) {
+        return;
+    }
+
+    Object.assign(complaint, changes);
+
+    try {
+        saveReports(reports);
+
+        if (changes.status === "Resolved") {
+            notify(
+                "User",
+                "Your complaint " + id + " has been resolved!",
+                complaint.userId
+            );
+
+            notify(
+                "Worker",
+                "Your work for complaint " + id + " was approved.",
+                complaint.assignedWorkerId
+            );
+        }
+
+        if (
+            changes.status === "In Progress" &&
+            previousStatus === "Work Completed"
+        ) {
+            notify(
+                "Worker",
+                "Complaint " + id + " requires rework.",
+                complaint.assignedWorkerId
+            );
+        }
+
+        loadAdminDashboard();
+
+    } catch {
+        alert("Unable to update complaint.");
+    }
+}
+
+/* DELETE COMPLAINT */
+
+function deleteComplaint(id) {
+    if (!requireAdmin()) return;
+
+    if (!confirm("Are you sure you want to delete this complaint?")) {
+        return;
+    }
+
+    try {
+        saveReports(getReports().filter(r => r.id !== id));
+        loadAdminDashboard();
+    } catch {
+        alert("Unable to delete complaint.");
+    }
 }
